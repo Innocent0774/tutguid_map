@@ -6,8 +6,8 @@ import { BuildingInfo } from './BuildingInfo';
 import { MapControls } from './MapControls';
 import { LocationMarker } from './LocationMarker';
 
-// Mapbox token - user will need to provide their own
-const MAPBOX_TOKEN = 'YOUR_MAPBOX_TOKEN_HERE';
+// Mapbox token
+const MAPBOX_TOKEN = 'pk.eyJ1Ijoic2lobGUtbWF0aG9sZSIsImEiOiJjbWViODZ2aWIxMzY2MmxxdjY0d3BuaW4zIn0.SQKM-kgsUOBB6tSy2t0Ovg';
 
 interface CampusMapProps {
   selectedBuildingType?: Building['type'] | 'all';
@@ -25,8 +25,8 @@ export const CampusMap: React.FC<CampusMapProps> = ({
   const markers = useRef<mapboxgl.Marker[]>([]);
   const [selectedBuilding, setSelectedBuilding] = useState<Building | null>(null);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
-  const [mapboxToken, setMapboxToken] = useState<string>('');
-  const [isTokenModalOpen, setIsTokenModalOpen] = useState(true);
+  const [mapboxToken, setMapboxToken] = useState<string>(MAPBOX_TOKEN);
+  const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
 
   // Filter buildings based on type and search query
   const filteredBuildings = campusBuildings.filter(building => {
