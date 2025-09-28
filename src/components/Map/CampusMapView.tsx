@@ -149,7 +149,6 @@ export const CampusMapView: React.FC<CampusMapViewProps> = ({
             setSelectedBuilding(null);
             onBuildingSelect?.(null);
           }}
-          onDirections={() => openDirections(selectedBuilding)}
         />
       )}
     </View>

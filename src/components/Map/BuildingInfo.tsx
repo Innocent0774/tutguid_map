@@ -1,9 +1,15 @@
 import React from 'react';
-import { Building } from '@/data/campusBuildings';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { X, MapPin, Clock, Phone, Navigation } from 'lucide-react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Linking,
+  Modal,
+} from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialIcons';
+import { Building } from '../../data/campusBuildings';
+import { colors } from '../../styles/colors';
 
 interface BuildingInfoProps {
   building: Building;
@@ -16,18 +22,18 @@ export const BuildingInfo: React.FC<BuildingInfoProps> = ({
   onClose,
   userLocation
 }) => {
-  const getTypeColor = (type: Building['type']) => {
-    const colors = {
-      academic: 'bg-academic text-white',
-      residential: 'bg-residential text-white',
-      administrative: 'bg-administrative text-white',
-      sports: 'bg-sports text-white',
-      library: 'bg-library text-white'
+  const getTypeColor = (type: Building['type']): string => {
+    const typeColors = {
+      academic: colors.academic,
+      residential: colors.residential,
+      administrative: colors.administrative,
+      sports: colors.sports,
+      library: colors.library,
     };
-    return colors[type];
+    return typeColors[type] || colors.primary;
   };
 
-  const getTypeLabel = (type: Building['type']) => {
+  const getTypeLabel = (type: Building['type']): string => {
     const labels = {
       academic: 'Academic Building',
       residential: 'Residence',
@@ -64,89 +70,202 @@ export const BuildingInfo: React.FC<BuildingInfoProps> = ({
 
   const openDirections = () => {
     const [lng, lat] = building.coordinates;
-    const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
-    window.open(url, '_blank');
+    const url = `https://maps.google.com/maps?daddr=${lat},${lng}`;
+    Linking.openURL(url);
   };
 
   return (
-    <Card className="absolute top-4 left-4 right-4 md:right-auto md:w-96 bg-card/95 backdrop-blur-sm border shadow-lg z-10">
-      <div className="p-4">
-        <div className="flex items-start justify-between mb-3">
-          <div className="flex-1">
-            <div className="flex items-center gap-2 mb-2">
-              <Badge className={getTypeColor(building.type)}>
-                {getTypeLabel(building.type)}
-              </Badge>
+    <Modal
+      visible={true}
+      transparent={true}
+      animationType="slide"
+      onRequestClose={onClose}
+    >
+      <View style={styles.overlay}>
+        <View style={styles.container}>
+          <View style={styles.header}>
+            <View style={styles.headerContent}>
+              <View style={[styles.typeBadge, { backgroundColor: getTypeColor(building.type) }]}>
+                <Text style={styles.typeBadgeText}>{getTypeLabel(building.type)}</Text>
+              </View>
+              
               {userLocation && (
-                <Badge variant="secondary" className="text-xs">
-                  <MapPin className="w-3 h-3 mr-1" />
-                  {calculateDistance()}
-                </Badge>
+                <View style={styles.distanceBadge}>
+                  <Icon name="location-on" size={12} color={colors.textMuted} />
+                  <Text style={styles.distanceText}>{calculateDistance()}</Text>
+                </View>
               )}
-            </div>
-            <h3 className="text-lg font-semibold text-foreground leading-tight">
-              {building.name}
-            </h3>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-            className="shrink-0 ml-2"
-          >
-            <X className="w-4 h-4" />
-          </Button>
-        </div>
+            </View>
+            
+            <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+              <Icon name="close" size={20} color={colors.text} />
+            </TouchableOpacity>
+          </View>
 
-        <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-          {building.description}
-        </p>
+          <Text style={styles.buildingName}>{building.name}</Text>
+          <Text style={styles.description}>{building.description}</Text>
 
-        {building.facilities && building.facilities.length > 0 && (
-          <div className="mb-4">
-            <h4 className="text-sm font-medium text-foreground mb-2">Facilities</h4>
-            <div className="flex flex-wrap gap-1">
-              {building.facilities.map((facility, index) => (
-                <Badge key={index} variant="outline" className="text-xs">
-                  {facility}
-                </Badge>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div className="space-y-2 mb-4">
-          {building.hours && (
-            <div className="flex items-center gap-2 text-sm">
-              <Clock className="w-4 h-4 text-muted-foreground shrink-0" />
-              <span className="text-foreground">{building.hours}</span>
-            </div>
+          {building.facilities && building.facilities.length > 0 && (
+            <View style={styles.facilitiesSection}>
+              <Text style={styles.sectionTitle}>Facilities</Text>
+              <View style={styles.facilitiesContainer}>
+                {building.facilities.map((facility, index) => (
+                  <View key={index} style={styles.facilityBadge}>
+                    <Text style={styles.facilityText}>{facility}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
           )}
-          
-          {building.contact && (
-            <div className="flex items-center gap-2 text-sm">
-              <Phone className="w-4 h-4 text-muted-foreground shrink-0" />
-              <a 
-                href={`tel:${building.contact}`}
-                className="text-primary hover:underline"
+
+          <View style={styles.infoSection}>
+            {building.hours && (
+              <View style={styles.infoRow}>
+                <Icon name="access-time" size={16} color={colors.textMuted} />
+                <Text style={styles.infoText}>{building.hours}</Text>
+              </View>
+            )}
+            
+            {building.contact && (
+              <TouchableOpacity 
+                style={styles.infoRow}
+                onPress={() => Linking.openURL(`tel:${building.contact}`)}
               >
-                {building.contact}
-              </a>
-            </div>
-          )}
-        </div>
+                <Icon name="phone" size={16} color={colors.textMuted} />
+                <Text style={[styles.infoText, styles.phoneText]}>{building.contact}</Text>
+              </TouchableOpacity>
+            )}
+          </View>
 
-        <div className="flex gap-2">
-          <Button
-            onClick={openDirections}
-            className="flex-1 bg-gradient-primary text-primary-foreground"
-            size="sm"
-          >
-            <Navigation className="w-4 h-4 mr-2" />
-            Directions
-          </Button>
-        </div>
-      </div>
-    </Card>
+          <TouchableOpacity style={styles.directionsButton} onPress={openDirections}>
+            <Icon name="navigation" size={16} color={colors.background} />
+            <Text style={styles.directionsText}>Get Directions</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
   );
 };
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'flex-end',
+  },
+  container: {
+    backgroundColor: colors.card,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    padding: 20,
+    maxHeight: '80%',
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 16,
+  },
+  headerContent: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 8,
+  },
+  typeBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  typeBadgeText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.background,
+  },
+  distanceBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+    gap: 4,
+  },
+  distanceText: {
+    fontSize: 10,
+    color: colors.textMuted,
+    fontWeight: '500',
+  },
+  closeButton: {
+    padding: 4,
+  },
+  buildingName: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: colors.text,
+    marginBottom: 8,
+  },
+  description: {
+    fontSize: 14,
+    color: colors.textSecondary,
+    lineHeight: 20,
+    marginBottom: 16,
+  },
+  facilitiesSection: {
+    marginBottom: 16,
+  },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.text,
+    marginBottom: 8,
+  },
+  facilitiesContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  facilityBadge: {
+    backgroundColor: colors.surface,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  facilityText: {
+    fontSize: 10,
+    color: colors.textSecondary,
+    fontWeight: '500',
+  },
+  infoSection: {
+    gap: 8,
+    marginBottom: 20,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  infoText: {
+    fontSize: 14,
+    color: colors.text,
+  },
+  phoneText: {
+    color: colors.primary,
+  },
+  directionsButton: {
+    backgroundColor: colors.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    gap: 8,
+  },
+  directionsText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.background,
+  },
+});
