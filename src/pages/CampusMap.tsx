@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Header } from '@/components/Layout/Header';
 import { CampusMap } from '@/components/Map/CampusMap';
-import { SearchBar } from '@/components/Map/SearchBar';
-import { BuildingFilter } from '@/components/Map/BuildingFilter';
+import { SearchBar } from '@/components/Search/SearchBar';
+import { BuildingFilter } from '@/components/Search/BuildingFilter';
 import { Card } from '@/components/ui/card';
 import { type Building } from '@/data/campusBuildings';
 
