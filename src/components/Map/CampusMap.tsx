@@ -259,12 +259,6 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         />
       )}
       
-      {userLocation && (
-        <LocationMarker 
-          coordinates={userLocation}
-          isVisible={true}
-        />
-      )}
     </div>
   );
 };

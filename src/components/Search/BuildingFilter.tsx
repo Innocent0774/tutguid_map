@@ -1,13 +1,6 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-} from 'react-native';
-import { Building, getBuildingsByType } from '../../data/campusBuildings';
-import { colors } from '../../styles/colors';
+import { Button } from '@/components/ui/button';
+import { Building } from '../../data/campusBuildings';
 
 interface BuildingFilterProps {
   selectedType: Building['type'] | 'all';
@@ -18,113 +11,29 @@ export const BuildingFilter: React.FC<BuildingFilterProps> = ({
   selectedType,
   onTypeChange,
 }) => {
-  const buildingTypes: Array<{
-    type: Building['type'] | 'all';
-    label: string;
-    emoji: string;
-  }> = [
-    { type: 'all', label: 'All', emoji: '🏫' },
-    { type: 'academic', label: 'Academic', emoji: '🏛️' },
-    { type: 'residential', label: 'Residences', emoji: '🏠' },
-    { type: 'administrative', label: 'Admin', emoji: '🏢' },
-    { type: 'sports', label: 'Sports', emoji: '⚽' },
-    { type: 'library', label: 'Libraries', emoji: '📚' },
+  const buildingTypes: Array<{ type: Building['type'] | 'all'; label: string; color: string }> = [
+    { type: 'all', label: 'All Buildings', color: '#6366f1' },
+    { type: 'academic', label: 'Academic', color: '#3b82f6' },
+    { type: 'residential', label: 'Residential', color: '#10b981' },
+    { type: 'administrative', label: 'Administrative', color: '#f59e0b' },
+    { type: 'sports', label: 'Sports', color: '#ef4444' },
+    { type: 'library', label: 'Library', color: '#8b5cf6' },
   ];
 
-  const getTypeColor = (type: Building['type'] | 'all'): string => {
-    if (type === 'all') return colors.primary;
-    
-    const typeColors = {
-      academic: colors.academic,
-      residential: colors.residential,
-      administrative: colors.administrative,
-      sports: colors.sports,
-      library: colors.library,
-    };
-    return typeColors[type];
-  };
-
-  const getBuildingCount = (type: Building['type'] | 'all'): number => {
-    if (type === 'all') return 12; // Total number of buildings
-    return getBuildingsByType(type).length;
-  };
-
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={styles.container}
-      contentContainerStyle={styles.contentContainer}
-    >
-      {buildingTypes.map(({ type, label, emoji }) => {
-        const isSelected = selectedType === type;
-        const backgroundColor = isSelected ? getTypeColor(type) : colors.surface;
-        const textColor = isSelected ? colors.background : colors.text;
-        
-        return (
-          <TouchableOpacity
-            key={type}
-            style={[styles.filterButton, { backgroundColor }]}
-            onPress={() => onTypeChange(type)}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.emoji}>{emoji}</Text>
-            <Text style={[styles.label, { color: textColor }]}>{label}</Text>
-            <View style={[
-              styles.badge,
-              { 
-                backgroundColor: isSelected ? 'rgba(255, 255, 255, 0.2)' : colors.border 
-              }
-            ]}>
-              <Text style={[
-                styles.badgeText,
-                { color: isSelected ? colors.background : colors.textSecondary }
-              ]}>
-                {getBuildingCount(type)}
-              </Text>
-            </View>
-          </TouchableOpacity>
-        );
-      })}
-    </ScrollView>
+    <div className="flex gap-2 overflow-x-auto pb-2">
+      {buildingTypes.map(({ type, label, color }) => (
+        <Button
+          key={type}
+          variant={selectedType === type ? "default" : "outline"}
+          size="sm"
+          onClick={() => onTypeChange(type)}
+          className="whitespace-nowrap"
+          style={selectedType === type ? { backgroundColor: color } : {}}
+        >
+          {label}
+        </Button>
+      ))}
+    </div>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flexGrow: 0,
-  },
-  contentContainer: {
-    paddingHorizontal: 0,
-    gap: 8,
-  },
-  filterButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 20,
-    marginRight: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-    gap: 6,
-  },
-  emoji: {
-    fontSize: 14,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  badge: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 10,
-    minWidth: 20,
-    alignItems: 'center',
-  },
-  badgeText: {
-    fontSize: 10,
-    fontWeight: '600',
-  },
-});

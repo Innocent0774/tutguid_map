@@ -1,15 +1,11 @@
 import React, { useState } from 'react';
-import {
-  View,
-  TextInput,
-  StyleSheet,
-  TouchableOpacity,
-  FlatList,
-  Text,
-} from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Search, X } from 'lucide-react';
 import { Building, searchBuildings } from '../../data/campusBuildings';
-import { colors } from '../../styles/colors';
 
 interface SearchBarProps {
   onBuildingSelect: (building: Building) => void;
@@ -22,7 +18,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Building[]>([]);
-  const [showResults, setShowResults] = useState(false);
+  const [open, setOpen] = useState(false);
 
   const handleSearch = (text: string) => {
     setQuery(text);
@@ -31,35 +27,35 @@ export const SearchBar: React.FC<SearchBarProps> = ({
     if (text.trim()) {
       const searchResults = searchBuildings(text);
       setResults(searchResults);
-      setShowResults(true);
+      setOpen(true);
     } else {
       setResults([]);
-      setShowResults(false);
+      setOpen(false);
     }
   };
 
   const handleBuildingSelect = (building: Building) => {
     setQuery(building.name);
-    setShowResults(false);
+    setOpen(false);
     onBuildingSelect(building);
   };
 
   const clearSearch = () => {
     setQuery('');
     setResults([]);
-    setShowResults(false);
+    setOpen(false);
     onSearchChange('');
   };
 
   const getTypeColor = (type: Building['type']): string => {
     const typeColors = {
-      academic: colors.academic,
-      residential: colors.residential,
-      administrative: colors.administrative,
-      sports: colors.sports,
-      library: colors.library,
+      academic: '#3b82f6',
+      residential: '#10b981', 
+      administrative: '#f59e0b',
+      sports: '#ef4444',
+      library: '#8b5cf6',
     };
-    return typeColors[type] || colors.primary;
+    return typeColors[type] || '#6366f1';
   };
 
   const getTypeLabel = (type: Building['type']): string => {
@@ -73,162 +69,55 @@ export const SearchBar: React.FC<SearchBarProps> = ({
     return typeLabels[type];
   };
 
-  const renderSearchResult = ({ item }: { item: Building }) => (
-    <TouchableOpacity
-      style={styles.resultItem}
-      onPress={() => handleBuildingSelect(item)}
-    >
-      <View style={styles.resultContent}>
-        <Text style={styles.resultName}>{item.name}</Text>
-        <Text style={styles.resultDescription} numberOfLines={1}>
-          {item.description}
-        </Text>
-        <View style={[styles.resultBadge, { backgroundColor: getTypeColor(item.type) }]}>
-          <Text style={styles.resultBadgeText}>{getTypeLabel(item.type)}</Text>
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
-
   return (
-    <View style={styles.container}>
-      <View style={styles.searchInputContainer}>
-        <Icon name="search" size={20} color={colors.textMuted} style={styles.searchIcon} />
-        <TextInput
-          style={styles.searchInput}
+    <div className="relative">
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          type="text"
           placeholder="Search buildings..."
-          placeholderTextColor={colors.textMuted}
           value={query}
-          onChangeText={handleSearch}
-          autoCapitalize="none"
-          autoCorrect={false}
+          onChange={(e) => handleSearch(e.target.value)}
+          className="pl-10 pr-10"
         />
         {query.length > 0 && (
-          <TouchableOpacity onPress={clearSearch} style={styles.clearButton}>
-            <Icon name="close" size={20} color={colors.textMuted} />
-          </TouchableOpacity>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={clearSearch}
+            className="absolute right-1 top-1/2 transform -translate-y-1/2 h-6 w-6 p-0"
+          >
+            <X className="h-4 w-4" />
+          </Button>
         )}
-      </View>
+      </div>
 
-      {showResults && results.length > 0 && (
-        <View style={styles.resultsContainer}>
-          <FlatList
-            data={results}
-            renderItem={renderSearchResult}
-            keyExtractor={(item) => item.id}
-            style={styles.resultsList}
-            keyboardShouldPersistTaps="handled"
-          />
-        </View>
+      {open && results.length > 0 && (
+        <div className="absolute top-full left-0 right-0 mt-1 bg-white border rounded-md shadow-lg z-50 max-h-60 overflow-auto">
+          {results.map((building) => (
+            <div
+              key={building.id}
+              onClick={() => handleBuildingSelect(building)}
+              className="p-3 hover:bg-gray-100 cursor-pointer border-b last:border-b-0"
+            >
+              <div className="font-medium">{building.name}</div>
+              <div className="text-sm text-muted-foreground truncate">{building.description}</div>
+              <Badge 
+                style={{ backgroundColor: getTypeColor(building.type) }}
+                className="text-white text-xs mt-1"
+              >
+                {getTypeLabel(building.type)}
+              </Badge>
+            </div>
+          ))}
+        </div>
       )}
 
-      {showResults && results.length === 0 && query.trim().length > 0 && (
-        <View style={styles.noResultsContainer}>
-          <Text style={styles.noResultsText}>No buildings found</Text>
-        </View>
+      {open && results.length === 0 && query.trim().length > 0 && (
+        <div className="absolute top-full left-0 right-0 mt-1 bg-white border rounded-md shadow-lg z-50 p-4 text-center text-muted-foreground">
+          No buildings found
+        </div>
       )}
-    </View>
+    </div>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    position: 'relative',
-    zIndex: 1000,
-  },
-  searchInputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.background,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  searchIcon: {
-    marginRight: 8,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 16,
-    color: colors.text,
-    paddingVertical: 4,
-  },
-  clearButton: {
-    marginLeft: 8,
-    padding: 4,
-  },
-  resultsContainer: {
-    position: 'absolute',
-    top: '100%',
-    left: 0,
-    right: 0,
-    backgroundColor: colors.background,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginTop: 4,
-    maxHeight: 200,
-    shadowColor: colors.shadow,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  resultsList: {
-    flex: 1,
-  },
-  resultItem: {
-    padding: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  resultContent: {
-    flex: 1,
-  },
-  resultName: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.text,
-    marginBottom: 4,
-  },
-  resultDescription: {
-    fontSize: 14,
-    color: colors.textSecondary,
-    marginBottom: 6,
-  },
-  resultBadge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 8,
-  },
-  resultBadgeText: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: colors.background,
-  },
-  noResultsContainer: {
-    position: 'absolute',
-    top: '100%',
-    left: 0,
-    right: 0,
-    backgroundColor: colors.background,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginTop: 4,
-    padding: 16,
-    alignItems: 'center',
-    shadowColor: colors.shadow,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  noResultsText: {
-    fontSize: 14,
-    color: colors.textMuted,
-  },
-});
