@@ -1,8 +1,8 @@
 import React from 'react';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Home, MapPin } from 'lucide-react';
-import { Building } from '@/data/campusBuildings';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialIcons';
+import { Building } from '../../data/campusBuildings';
+import { colors } from '../../styles/colors';
 
 interface MapControlsProps {
   onCenterCampus: () => void;
@@ -13,28 +13,91 @@ interface MapControlsProps {
 export const MapControls: React.FC<MapControlsProps> = ({
   onCenterCampus,
   selectedBuilding,
-  userLocation
+  userLocation,
 }) => {
   return (
-    <Card className="absolute bottom-4 right-4 bg-card/95 backdrop-blur-sm border shadow-lg z-10 p-2">
-      <div className="flex flex-col gap-2">
-        <Button
-          onClick={onCenterCampus}
-          variant={selectedBuilding ? "outline" : "default"}
-          size="sm"
-          className="flex items-center gap-2 min-w-[140px]"
-        >
-          <Home className="w-4 h-4" />
+    <View style={styles.container}>
+      <TouchableOpacity
+        style={[
+          styles.button,
+          selectedBuilding ? styles.buttonOutline : styles.buttonPrimary
+        ]}
+        onPress={onCenterCampus}
+      >
+        <Icon 
+          name="home" 
+          size={16} 
+          color={selectedBuilding ? colors.text : colors.background} 
+        />
+        <Text style={[
+          styles.buttonText,
+          selectedBuilding ? styles.buttonTextOutline : styles.buttonTextPrimary
+        ]}>
           Campus View
-        </Button>
-        
-        {userLocation && (
-          <div className="flex items-center gap-2 text-xs text-muted-foreground px-2">
-            <MapPin className="w-3 h-3" />
-            <span>Location enabled</span>
-          </div>
-        )}
-      </div>
-    </Card>
+        </Text>
+      </TouchableOpacity>
+      
+      {userLocation && (
+        <View style={styles.locationIndicator}>
+          <Icon name="location-on" size={12} color={colors.textMuted} />
+          <Text style={styles.locationText}>Location enabled</Text>
+        </View>
+      )}
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    position: 'absolute',
+    bottom: 20,
+    right: 20,
+    backgroundColor: colors.card,
+    borderRadius: 12,
+    padding: 12,
+    shadowColor: colors.shadow,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  button: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+    minWidth: 140,
+    justifyContent: 'center',
+    gap: 8,
+  },
+  buttonPrimary: {
+    backgroundColor: colors.primary,
+  },
+  buttonOutline: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  buttonText: {
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  buttonTextPrimary: {
+    color: colors.background,
+  },
+  buttonTextOutline: {
+    color: colors.text,
+  },
+  locationIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8,
+    paddingHorizontal: 8,
+    gap: 4,
+  },
+  locationText: {
+    fontSize: 10,
+    color: colors.textMuted,
+  },
+});
