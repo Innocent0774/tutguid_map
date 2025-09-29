@@ -1,8 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
+import {
+  View,
+  StyleSheet,
+  Alert,
+} from 'react-native';
+import MapboxGL from '@react-native-mapbox-gl/maps';
+import Geolocation from 'react-native-geolocation-service';
 import { campusBuildings, CAMPUS_CENTER, Building } from '../../data/campusBuildings';
 import { BuildingInfo } from './BuildingInfo';
 import { MapControls } from './MapControls';
-import { CampusMap } from './CampusMap';
+
+// Set your Mapbox access token
+MapboxGL.setAccessToken('your_mapbox_token_here');
 
 interface CampusMapViewProps {
   selectedBuildingType?: Building['type'] | 'all';
@@ -17,12 +26,8 @@ export const CampusMapView: React.FC<CampusMapViewProps> = ({
 }) => {
   const [selectedBuilding, setSelectedBuilding] = useState<Building | null>(null);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
-  const mapRef = useRef<any>(null);
-  const [viewState, setViewState] = useState({
-    longitude: CAMPUS_CENTER[0],
-    latitude: CAMPUS_CENTER[1],
-    zoom: 15.5
-  });
+  const mapRef = useRef<MapboxGL.MapView>(null);
+  const cameraRef = useRef<MapboxGL.Camera>(null);
 
   // Filter buildings based on type and search query
   const filteredBuildings = campusBuildings.filter(building => {
@@ -35,18 +40,28 @@ export const CampusMapView: React.FC<CampusMapViewProps> = ({
 
   // Get user location
   useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
+    const getCurrentLocation = () => {
+      Geolocation.getCurrentPosition(
         (position) => {
           const { longitude, latitude } = position.coords;
           setUserLocation([longitude, latitude]);
         },
         (error) => {
           console.log('Location error:', error);
+          Alert.alert(
+            'Location Error',
+            'Unable to get your current location. Please enable location services.'
+          );
         },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+        { 
+          enableHighAccuracy: true, 
+          timeout: 15000, 
+          maximumAge: 10000 
+        }
       );
-    }
+    };
+
+    getCurrentLocation();
   }, []);
 
   const handleBuildingPress = (building: Building) => {
@@ -54,20 +69,20 @@ export const CampusMapView: React.FC<CampusMapViewProps> = ({
     onBuildingSelect?.(building);
     
     // Fly to building
-    setViewState({
-      longitude: building.coordinates[0],
-      latitude: building.coordinates[1],
-      zoom: 17
+    cameraRef.current?.setCamera({
+      centerCoordinate: building.coordinates,
+      zoomLevel: 17,
+      animationDuration: 1000,
     });
   };
 
   const centerOnCampus = () => {
     setSelectedBuilding(null);
     onBuildingSelect?.(null);
-    setViewState({
-      longitude: CAMPUS_CENTER[0],
-      latitude: CAMPUS_CENTER[1],
-      zoom: 15.5
+    cameraRef.current?.setCamera({
+      centerCoordinate: CAMPUS_CENTER,
+      zoomLevel: 15.5,
+      animationDuration: 1000,
     });
   };
 
@@ -83,10 +98,112 @@ export const CampusMapView: React.FC<CampusMapViewProps> = ({
   };
 
   return (
-    <CampusMap
-      selectedBuildingType={selectedBuildingType}
-      searchQuery={searchQuery}
-      onBuildingSelect={onBuildingSelect}
-    />
+    <View style={styles.container}>
+      <MapboxGL.MapView
+        ref={mapRef}
+        style={styles.map}
+        styleURL={MapboxGL.StyleURL.Light}
+        zoomEnabled={true}
+        scrollEnabled={true}
+        pitchEnabled={true}
+        rotateEnabled={true}
+      >
+        <MapboxGL.Camera
+          ref={cameraRef}
+          zoomLevel={15.5}
+          centerCoordinate={CAMPUS_CENTER}
+        />
+
+        {/* User location marker */}
+        {userLocation && (
+          <MapboxGL.PointAnnotation
+            id="user-location"
+            coordinate={userLocation}
+          >
+            <View style={styles.userLocationMarker}>
+              <View style={styles.userLocationDot} />
+            </View>
+          </MapboxGL.PointAnnotation>
+        )}
+
+        {/* Building markers */}
+        {filteredBuildings.map((building) => (
+          <MapboxGL.PointAnnotation
+            key={building.id}
+            id={building.id}
+            coordinate={building.coordinates}
+            onSelected={() => handleBuildingPress(building)}
+          >
+            <View 
+              style={[
+                styles.buildingMarker, 
+                { backgroundColor: getMarkerColor(building.type) }
+              ]}
+            >
+              <View style={styles.markerDot} />
+            </View>
+          </MapboxGL.PointAnnotation>
+        ))}
+      </MapboxGL.MapView>
+
+      {/* Building Info Panel */}
+      {selectedBuilding && (
+        <BuildingInfo
+          building={selectedBuilding}
+          userLocation={userLocation}
+          onClose={() => {
+            setSelectedBuilding(null);
+            onBuildingSelect?.(null);
+          }}
+        />
+      )}
+
+      {/* Map Controls */}
+      <MapControls
+        onCenterCampus={centerOnCampus}
+        selectedBuilding={selectedBuilding}
+        userLocation={userLocation}
+      />
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  map: {
+    flex: 1,
+  },
+  userLocationMarker: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#3b82f6',
+    borderWidth: 3,
+    borderColor: '#ffffff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  userLocationDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#ffffff',
+  },
+  buildingMarker: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 3,
+    borderColor: '#ffffff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  markerDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: '#ffffff',
+  },
+});

@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Search, X } from 'lucide-react';
-import { Building, searchBuildings } from '../../data/campusBuildings';
+import {
+  View,
+  TextInput,
+  Text,
+  TouchableOpacity,
+  FlatList,
+  StyleSheet,
+} from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialIcons';
+import { searchBuildings, Building } from '../../data/campusBuildings';
 
 interface SearchBarProps {
   onBuildingSelect: (building: Building) => void;
@@ -18,106 +21,191 @@ export const SearchBar: React.FC<SearchBarProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Building[]>([]);
-  const [open, setOpen] = useState(false);
+  const [showResults, setShowResults] = useState(false);
 
-  const handleSearch = (text: string) => {
-    setQuery(text);
-    onSearchChange(text);
+  const handleSearch = (searchQuery: string) => {
+    setQuery(searchQuery);
+    onSearchChange(searchQuery);
     
-    if (text.trim()) {
-      const searchResults = searchBuildings(text);
+    if (searchQuery.trim()) {
+      const searchResults = searchBuildings(searchQuery);
       setResults(searchResults);
-      setOpen(true);
+      setShowResults(true);
     } else {
       setResults([]);
-      setOpen(false);
+      setShowResults(false);
     }
   };
 
   const handleBuildingSelect = (building: Building) => {
     setQuery(building.name);
-    setOpen(false);
+    setShowResults(false);
     onBuildingSelect(building);
   };
 
   const clearSearch = () => {
     setQuery('');
     setResults([]);
-    setOpen(false);
+    setShowResults(false);
     onSearchChange('');
   };
 
   const getTypeColor = (type: Building['type']): string => {
-    const typeColors = {
+    const colors = {
       academic: '#3b82f6',
-      residential: '#10b981', 
+      residential: '#10b981',
       administrative: '#f59e0b',
       sports: '#ef4444',
       library: '#8b5cf6',
     };
-    return typeColors[type] || '#6366f1';
+    return colors[type] || '#6366f1';
   };
 
   const getTypeLabel = (type: Building['type']): string => {
-    const typeLabels = {
+    const labels = {
       academic: 'Academic',
       residential: 'Residential',
-      administrative: 'Administrative',
+      administrative: 'Admin',
       sports: 'Sports',
       library: 'Library',
     };
-    return typeLabels[type];
+    return labels[type] || type;
   };
 
+  const renderResultItem = ({ item }: { item: Building }) => (
+    <TouchableOpacity
+      style={styles.resultItem}
+      onPress={() => handleBuildingSelect(item)}
+    >
+      <View style={styles.resultContent}>
+        <Text style={styles.buildingName}>{item.name}</Text>
+        <Text style={styles.buildingDescription} numberOfLines={1}>
+          {item.description}
+        </Text>
+      </View>
+      <View style={[styles.typeBadge, { backgroundColor: getTypeColor(item.type) }]}>
+        <Text style={styles.typeText}>{getTypeLabel(item.type)}</Text>
+      </View>
+    </TouchableOpacity>
+  );
+
   return (
-    <div className="relative">
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          type="text"
+    <View style={styles.container}>
+      <View style={styles.searchContainer}>
+        <Icon name="search" size={20} color="#6b7280" style={styles.searchIcon} />
+        <TextInput
+          style={styles.input}
           placeholder="Search buildings..."
           value={query}
-          onChange={(e) => handleSearch(e.target.value)}
-          className="pl-10 pr-10"
+          onChangeText={handleSearch}
+          placeholderTextColor="#9ca3af"
         />
         {query.length > 0 && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={clearSearch}
-            className="absolute right-1 top-1/2 transform -translate-y-1/2 h-6 w-6 p-0"
-          >
-            <X className="h-4 w-4" />
-          </Button>
+          <TouchableOpacity onPress={clearSearch} style={styles.clearButton}>
+            <Icon name="clear" size={20} color="#6b7280" />
+          </TouchableOpacity>
         )}
-      </div>
+      </View>
 
-      {open && results.length > 0 && (
-        <div className="absolute top-full left-0 right-0 mt-1 bg-white border rounded-md shadow-lg z-50 max-h-60 overflow-auto">
-          {results.map((building) => (
-            <div
-              key={building.id}
-              onClick={() => handleBuildingSelect(building)}
-              className="p-3 hover:bg-gray-100 cursor-pointer border-b last:border-b-0"
-            >
-              <div className="font-medium">{building.name}</div>
-              <div className="text-sm text-muted-foreground truncate">{building.description}</div>
-              <Badge 
-                style={{ backgroundColor: getTypeColor(building.type) }}
-                className="text-white text-xs mt-1"
-              >
-                {getTypeLabel(building.type)}
-              </Badge>
-            </div>
-          ))}
-        </div>
+      {showResults && results.length > 0 && (
+        <View style={styles.resultsContainer}>
+          <FlatList
+            data={results}
+            renderItem={renderResultItem}
+            keyExtractor={(item) => item.id}
+            style={styles.resultsList}
+            keyboardShouldPersistTaps="handled"
+          />
+        </View>
       )}
 
-      {open && results.length === 0 && query.trim().length > 0 && (
-        <div className="absolute top-full left-0 right-0 mt-1 bg-white border rounded-md shadow-lg z-50 p-4 text-center text-muted-foreground">
-          No buildings found
-        </div>
+      {showResults && results.length === 0 && query.trim() && (
+        <View style={styles.noResultsContainer}>
+          <Text style={styles.noResultsText}>No buildings found</Text>
+        </View>
       )}
-    </div>
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    marginBottom: 16,
+  },
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  searchIcon: {
+    marginRight: 8,
+  },
+  input: {
+    flex: 1,
+    fontSize: 16,
+    color: '#111827',
+  },
+  clearButton: {
+    padding: 4,
+  },
+  resultsContainer: {
+    backgroundColor: '#ffffff',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    marginTop: 4,
+    maxHeight: 200,
+  },
+  resultsList: {
+    padding: 8,
+  },
+  resultItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f3f4f6',
+  },
+  resultContent: {
+    flex: 1,
+  },
+  buildingName: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  buildingDescription: {
+    fontSize: 14,
+    color: '#6b7280',
+    marginTop: 2,
+  },
+  typeBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  typeText: {
+    fontSize: 12,
+    color: '#ffffff',
+    fontWeight: '600',
+  },
+  noResultsContainer: {
+    backgroundColor: '#ffffff',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    marginTop: 4,
+    padding: 16,
+    alignItems: 'center',
+  },
+  noResultsText: {
+    fontSize: 14,
+    color: '#6b7280',
+  },
+});
