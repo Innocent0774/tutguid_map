@@ -127,71 +127,122 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 
-  /* Custom map marker styles */
+  /* Custom 3D map marker styles */
   .building-marker {
     cursor: pointer;
     user-select: none;
-    transition: var(--transition-smooth);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
   }
 
   .building-marker:hover {
-    transform: scale(1.1);
+    transform: translateY(-8px) scale(1.15);
+    filter: drop-shadow(0 15px 30px rgba(0, 0, 0, 0.4));
   }
 
   .marker-pin {
-    width: 40px;
-    height: 40px;
+    width: 48px;
+    height: 48px;
     border-radius: 50% 50% 50% 0;
+    position: relative;
     transform: rotate(-45deg);
-    margin-bottom: 8px;
+    margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--shadow-md);
-    border: 2px solid white;
+    box-shadow: 
+      0 8px 16px rgba(0, 0, 0, 0.4),
+      inset 0 -2px 8px rgba(0, 0, 0, 0.2),
+      inset 2px 2px 4px rgba(255, 255, 255, 0.3);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .marker-pin::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 50% 50% 50% 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
+    pointer-events: none;
+  }
+
+  .marker-pin::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 8px;
+    background: radial-gradient(circle, rgba(0, 0, 0, 0.4) 0%, transparent 70%);
+    border-radius: 50%;
+    filter: blur(2px);
   }
 
   .marker-icon {
     transform: rotate(45deg);
-    font-size: 16px;
+    font-size: 24px;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
   }
 
   .marker-label {
-    background: white;
-    padding: 4px 8px;
-    border-radius: 4px;
+    background: linear-gradient(135deg, hsl(var(--card)) 0%, hsl(var(--card) / 0.95) 100%);
+    color: hsl(var(--card-foreground));
+    padding: 6px 12px;
+    border-radius: 6px;
     font-size: 12px;
-    font-weight: 500;
-    white-space: nowrap;
-    box-shadow: var(--shadow-sm);
-    border: 1px solid hsl(var(--border));
-    max-width: 120px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-weight: 700;
+    margin-top: 12px;
     text-align: center;
-    margin-top: 4px;
-    color: hsl(var(--foreground));
+    white-space: nowrap;
+    box-shadow: 
+      0 4px 12px rgba(0, 0, 0, 0.3),
+      inset 0 1px 2px rgba(255, 255, 255, 0.3),
+      inset 0 -1px 2px rgba(0, 0, 0, 0.1);
+    border: 1px solid hsl(var(--border) / 0.5);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    transform: perspective(100px) rotateX(5deg);
   }
 
-  /* Building type specific colors */
+  /* Building type specific colors with 3D gradients */
   .building-marker-academic .marker-pin {
-    background: hsl(var(--academic));
+    background: linear-gradient(135deg, hsl(var(--academic)) 0%, hsl(var(--academic) / 0.7) 100%);
+    box-shadow: 
+      0 8px 16px hsl(var(--academic) / 0.4),
+      inset 0 -2px 8px rgba(0, 0, 0, 0.2),
+      inset 2px 2px 4px rgba(255, 255, 255, 0.3);
   }
 
   .building-marker-residential .marker-pin {
-    background: hsl(var(--residential));
+    background: linear-gradient(135deg, hsl(var(--residential)) 0%, hsl(var(--residential) / 0.7) 100%);
+    box-shadow: 
+      0 8px 16px hsl(var(--residential) / 0.4),
+      inset 0 -2px 8px rgba(0, 0, 0, 0.2),
+      inset 2px 2px 4px rgba(255, 255, 255, 0.3);
   }
 
   .building-marker-administrative .marker-pin {
-    background: hsl(var(--administrative));
+    background: linear-gradient(135deg, hsl(var(--administrative)) 0%, hsl(var(--administrative) / 0.7) 100%);
+    box-shadow: 
+      0 8px 16px hsl(var(--administrative) / 0.4),
+      inset 0 -2px 8px rgba(0, 0, 0, 0.2),
+      inset 2px 2px 4px rgba(255, 255, 255, 0.3);
   }
 
   .building-marker-sports .marker-pin {
-    background: hsl(var(--sports));
+    background: linear-gradient(135deg, hsl(var(--sports)) 0%, hsl(var(--sports) / 0.7) 100%);
+    box-shadow: 
+      0 8px 16px hsl(var(--sports) / 0.4),
+      inset 0 -2px 8px rgba(0, 0, 0, 0.2),
+      inset 2px 2px 4px rgba(255, 255, 255, 0.3);
   }
 
   .building-marker-library .marker-pin {
-    background: hsl(var(--library));
+    background: linear-gradient(135deg, hsl(var(--library)) 0%, hsl(var(--library) / 0.7) 100%);
+    box-shadow: 
+      0 8px 16px hsl(var(--library) / 0.4),
+      inset 0 -2px 8px rgba(0, 0, 0, 0.2),
+      inset 2px 2px 4px rgba(255, 255, 255, 0.3);
   }
 
   /* Mapbox overrides */
