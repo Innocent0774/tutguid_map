@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
+import MapboxDirections from '@mapbox/mapbox-gl-directions/dist/mapbox-gl-directions';
+import '@mapbox/mapbox-gl-directions/dist/mapbox-gl-directions.css';
 import { campusBuildings, CAMPUS_CENTER, type Building } from '@/data/campusBuildings';
 import { BuildingInfo } from './BuildingInfo';
 import { MapControls } from './MapControls';
@@ -77,6 +79,22 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       geolocateControl.on('geolocate', (e: any) => {
         setUserLocation([e.coords.longitude, e.coords.latitude]);
       });
+
+      // Add Mapbox Directions control
+      const directions = new MapboxDirections({
+        accessToken: mapboxgl.accessToken,
+        profile: 'mapbox/driving',
+        unit: 'metric',
+        geometries: 'geojson',
+        alternatives: true,
+        controls: {
+          inputs: true,
+          instructions: true,
+          profileSwitcher: true
+        }
+      });
+
+      map.current.addControl(directions, 'top-left');
 
       // Add 3D buildings layer when style loads
       map.current.on('style.load', () => {
