@@ -46,7 +46,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     try {
       map.current = new mapboxgl.Map({
         container: mapContainer.current,
-        style: 'mapbox://styles/mapbox/satellite-streets-v12',
+        style: 'mapbox://styles/sihle-mathole/cmgao4hq200ck01r0cskd2szr',
         center: CAMPUS_CENTER,
         zoom: 16,
         pitch: 45,
