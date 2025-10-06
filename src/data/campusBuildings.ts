@@ -14,9 +14,9 @@ export interface Building {
 export const campusBuildings: Building[] = [
   {
     id: "main-admin",
-    name: "Main Administration Building",
+    name: "One-Stop Student Services",
     type: "administrative",
-    coordinates: [28.097918, -25.541215], // Campus center
+    coordinates: [28.095280892584363, -25.540517398726074],
     description: "Central administrative hub for TUT Soshanguve South Campus. Houses student services, registrar, and management offices.",
     facilities: ["Student Services", "Registrar Office", "Finance Department", "IT Support", "Human Resources"],
     contact: "+27 12 382 5911",
@@ -35,7 +35,7 @@ export const campusBuildings: Building[] = [
     id: "library-main",
     name: "TUT Academic Library",
     type: "library",
-    coordinates: [28.097318, -25.541715],
+    coordinates: [28.095372087688617, -25.54031652982959],
     description: "Comprehensive academic library with digital resources, study areas, and research facilities.",
     facilities: ["Study Areas", "Computer Lab", "Digital Resources", "Group Study Rooms", "Printing Services"],
     hours: "07:00 - 22:00 (Mon-Thu), 07:00 - 18:00 (Fri), 08:00 - 16:00 (Sat)"
@@ -44,7 +44,7 @@ export const campusBuildings: Building[] = [
     id: "student-center",
     name: "Student Center",
     type: "administrative",
-    coordinates: [28.097718, -25.542015],
+    coordinates: [28.095099675404228, -25.541465718566325],
     description: "Central hub for student activities, dining, and social spaces.",
     facilities: ["Cafeteria", "Student Lounge", "Meeting Rooms", "ATM", "Bookstore", "Recreation Area"],
     hours: "06:00 - 20:00 (Mon-Fri), 08:00 - 16:00 (Sat)"
@@ -77,30 +77,29 @@ export const campusBuildings: Building[] = [
     hours: "06:00 - 21:00 (Mon-Fri), 07:00 - 18:00 (Weekends)"
   },
   {
-    id: "residence-a",
-    name: "Student Residence Block A",
+    id: "residence-ruth",
+    name: "Ruth First Hall",
     type: "residential",
-    coordinates: [28.096418, -25.540715],
+    coordinates: [28.096008944237806, -25.54170530684279],
     description: "On-campus accommodation for students with modern amenities and study facilities.",
     facilities: ["Student Rooms", "Common Areas", "Study Rooms", "Laundry", "Kitchen Facilities", "Security"],
     contact: "+27 12 382 5944",
     hours: "24/7 Access for Residents"
   },
   {
-    id: "residence-b",
-    name: "Student Residence Block B",
-    type: "residential",
-    coordinates: [28.096718, -25.541215],
-    description: "Additional residential facility providing comfortable accommodation for TUT students.",
-    facilities: ["Student Rooms", "Recreation Room", "Study Areas", "Dining Hall", "WiFi Access"],
-    contact: "+27 12 382 5944",
-    hours: "24/7 Access for Residents"
+    id: "cafeteria",
+    name: "Campus Cafeteria",
+    type: "administrative",
+    coordinates: [28.095013, -25.541017],
+    description: "Main dining facility offering a variety of meals and refreshments for students and staff.",
+    facilities: ["Dining Area", "Food Court", "Coffee Shop", "Outdoor Seating", "Vending Machines"],
+    hours: "07:00 - 19:00 (Mon-Fri), 08:00 - 15:00 (Sat)"
   },
   {
     id: "health-center",
-    name: "Campus Health Center",
+    name: "Campus Health Clinic",
     type: "administrative",
-    coordinates: [28.097718, -25.542715],
+    coordinates: [28.095082826234776, -25.542099325456384],
     description: "On-campus medical facility providing healthcare services to students and staff.",
     facilities: ["Medical Consultation", "Pharmacy", "First Aid", "Health Education", "Emergency Care"],
     contact: "+27 12 382 5933",
