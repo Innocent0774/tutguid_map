@@ -15,21 +15,21 @@ export const MapControls: React.FC<MapControlsProps> = ({
   userLocation,
 }) => {
   return (
-    <div className="absolute bottom-5 right-5 bg-white rounded-lg p-3 shadow-lg">
+    <div className="absolute bottom-3 md:bottom-5 right-3 md:right-5 bg-card border rounded-lg p-2 md:p-3 shadow-lg z-10">
       <Button
         variant={selectedBuilding ? "outline" : "default"}
         size="sm"
         onClick={onCenterCampus}
-        className="flex items-center gap-2"
+        className="flex items-center gap-1 md:gap-2 text-xs md:text-sm"
       >
-        <Home className="h-4 w-4" />
-        Campus View
+        <Home className="h-3 w-3 md:h-4 md:w-4" />
+        <span className="hidden sm:inline">Campus View</span>
       </Button>
       
       {userLocation && (
         <div className="flex items-center gap-1 mt-2 text-xs text-muted-foreground">
           <MapPin className="h-3 w-3" />
-          <span>Location enabled</span>
+          <span className="hidden sm:inline">Location enabled</span>
         </div>
       )}
     </div>

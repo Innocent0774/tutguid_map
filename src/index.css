@@ -254,4 +254,55 @@ All colors MUST be HSL.
   .mapboxgl-popup-close-button {
     display: none;
   }
+
+  /* Mobile optimizations */
+  @media (max-width: 768px) {
+    .building-marker {
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25));
+    }
+
+    .building-marker:hover {
+      transform: translateY(-4px) scale(1.08);
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3));
+    }
+
+    .marker-pin {
+      width: 36px;
+      height: 36px;
+    }
+
+    .marker-icon {
+      font-size: 18px;
+    }
+
+    .marker-label {
+      font-size: 10px;
+      padding: 4px 8px;
+      margin-top: 8px;
+    }
+
+    /* Mapbox Directions Mobile */
+    .mapboxgl-ctrl-directions {
+      max-width: calc(100vw - 2rem) !important;
+    }
+    
+    .mapboxgl-ctrl-directions .mapbox-directions-component {
+      font-size: 12px !important;
+    }
+
+    .mapboxgl-ctrl-directions .mapbox-directions-component input {
+      font-size: 14px !important;
+      padding: 8px !important;
+    }
+
+    /* Navigation controls positioning */
+    .mapboxgl-ctrl-top-right {
+      top: 60px;
+      right: 8px;
+    }
+
+    .mapboxgl-ctrl-top-right .mapboxgl-ctrl {
+      margin: 4px 0;
+    }
+  }
 }

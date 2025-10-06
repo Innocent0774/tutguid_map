@@ -80,21 +80,24 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         setUserLocation([e.coords.longitude, e.coords.latitude]);
       });
 
-      // Add Mapbox Directions control
-      const directions = new MapboxDirections({
-        accessToken: mapboxgl.accessToken,
-        profile: 'mapbox/driving',
-        unit: 'metric',
-        geometries: 'geojson',
-        alternatives: true,
-        controls: {
-          inputs: true,
-          instructions: true,
-          profileSwitcher: true
-        }
-      });
+      // Add Mapbox Directions control (only on larger screens)
+      const isMobile = window.innerWidth < 768;
+      if (!isMobile) {
+        const directions = new MapboxDirections({
+          accessToken: mapboxgl.accessToken,
+          profile: 'mapbox/driving',
+          unit: 'metric',
+          geometries: 'geojson',
+          alternatives: true,
+          controls: {
+            inputs: true,
+            instructions: true,
+            profileSwitcher: true
+          }
+        });
 
-      map.current.addControl(directions, 'top-left');
+        map.current.addControl(directions, 'top-left');
+      }
 
       // Add 3D buildings layer when style loads
       map.current.on('style.load', () => {

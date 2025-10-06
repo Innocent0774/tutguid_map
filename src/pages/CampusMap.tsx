@@ -4,6 +4,9 @@ import { CampusMap } from '@/components/Map/CampusMap';
 import { SearchBar } from '@/components/Search/SearchBar';
 import { BuildingFilter } from '@/components/Search/BuildingFilter';
 import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer';
+import { Search, Filter } from 'lucide-react';
 import { type Building } from '@/data/campusBuildings';
 
 const CampusMapPage: React.FC = () => {
@@ -23,8 +26,8 @@ const CampusMapPage: React.FC = () => {
     <div className="flex flex-col h-screen bg-background">
       <Header />
       
-      {/* Search and Filter Controls */}
-      <Card className="mx-4 my-4 p-4 bg-card/95 backdrop-blur-sm border shadow-sm">
+      {/* Desktop Search and Filter Controls */}
+      <Card className="hidden md:block mx-4 my-4 p-4 bg-card/95 backdrop-blur-sm border shadow-sm">
         <div className="space-y-4">
           <SearchBar
             onBuildingSelect={handleBuildingSelect}
@@ -38,8 +41,37 @@ const CampusMapPage: React.FC = () => {
         </div>
       </Card>
 
+      {/* Mobile Search Drawer */}
+      <div className="md:hidden mx-4 mt-4">
+        <Drawer>
+          <DrawerTrigger asChild>
+            <Button variant="outline" className="w-full flex items-center gap-2 justify-center">
+              <Search className="h-4 w-4" />
+              Search & Filter Buildings
+              <Filter className="h-4 w-4" />
+            </Button>
+          </DrawerTrigger>
+          <DrawerContent className="max-h-[80vh]">
+            <DrawerHeader>
+              <DrawerTitle>Search & Filter</DrawerTitle>
+            </DrawerHeader>
+            <div className="p-4 space-y-4 overflow-y-auto">
+              <SearchBar
+                onBuildingSelect={handleBuildingSelect}
+                onSearchChange={handleSearchChange}
+              />
+              
+              <BuildingFilter
+                selectedType={selectedBuildingType}
+                onTypeChange={setSelectedBuildingType}
+              />
+            </div>
+          </DrawerContent>
+        </Drawer>
+      </div>
+
       {/* Map Container */}
-      <div className="flex-1 mx-4 mb-4 rounded-lg overflow-hidden shadow-lg">
+      <div className="flex-1 mx-2 md:mx-4 my-2 md:my-0 md:mb-4 rounded-lg overflow-hidden shadow-lg">
         <CampusMap
           selectedBuildingType={selectedBuildingType}
           searchQuery={searchQuery}
