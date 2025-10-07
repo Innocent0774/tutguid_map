@@ -23,15 +23,6 @@ export const campusBuildings: Building[] = [
     hours: "08:00 - 16:30 (Mon-Fri)"
   },
   {
-    id: "engineering-building",
-    name: "Faculty of Engineering Building",
-    type: "academic",
-    coordinates: [28.098518, -25.540715],
-    description: "Modern engineering facility with state-of-the-art laboratories and lecture halls for engineering programs.",
-    facilities: ["Engineering Labs", "Computer Labs", "Lecture Halls", "Workshop", "Design Studios"],
-    hours: "07:00 - 22:00 (Mon-Fri), 08:00 - 16:00 (Sat)"
-  },
-  {
     id: "library-main",
     name: "TUT Academic Library",
     type: "library",
@@ -48,33 +39,6 @@ export const campusBuildings: Building[] = [
     description: "Central hub for student activities, dining, and social spaces.",
     facilities: ["Cafeteria", "Student Lounge", "Meeting Rooms", "ATM", "Bookstore", "Recreation Area"],
     hours: "06:00 - 20:00 (Mon-Fri), 08:00 - 16:00 (Sat)"
-  },
-  {
-    id: "business-building",
-    name: "Faculty of Business and Management Sciences",
-    type: "academic",
-    coordinates: [28.098518, -25.542415],
-    description: "Business faculty building with modern classrooms and business simulation labs.",
-    facilities: ["Lecture Halls", "Computer Labs", "Business Simulation Lab", "Conference Rooms", "Faculty Offices"],
-    hours: "07:00 - 22:00 (Mon-Fri), 08:00 - 16:00 (Sat)"
-  },
-  {
-    id: "science-building",
-    name: "Faculty of Science Building",
-    type: "academic",
-    coordinates: [28.099118, -25.540915],
-    description: "Science facility with specialized laboratories for physics, chemistry, and biological sciences.",
-    facilities: ["Chemistry Labs", "Physics Labs", "Biology Labs", "Research Labs", "Lecture Theaters"],
-    hours: "07:00 - 20:00 (Mon-Fri), 08:00 - 14:00 (Sat)"
-  },
-  {
-    id: "sports-complex",
-    name: "TUT Sports Complex",
-    type: "sports",
-    coordinates: [28.096918, -25.542215],
-    description: "Complete sports facility with gymnasium, courts, and outdoor sports fields.",
-    facilities: ["Gymnasium", "Basketball Courts", "Tennis Courts", "Soccer Field", "Athletics Track", "Changing Rooms"],
-    hours: "06:00 - 21:00 (Mon-Fri), 07:00 - 18:00 (Weekends)"
   },
   {
     id: "residence-ruth",
@@ -104,24 +68,6 @@ export const campusBuildings: Building[] = [
     facilities: ["Medical Consultation", "Pharmacy", "First Aid", "Health Education", "Emergency Care"],
     contact: "+27 12 382 5933",
     hours: "08:00 - 16:00 (Mon-Fri)"
-  },
-  {
-    id: "ict-building",
-    name: "ICT Center",
-    type: "academic",
-    coordinates: [28.099418, -25.541715],
-    description: "Information and Communication Technology center with modern computer labs and networking facilities.",
-    facilities: ["Computer Labs", "Server Room", "Training Centers", "Software Development Lab", "Network Operations"],
-    hours: "07:00 - 22:00 (Mon-Fri), 08:00 - 16:00 (Sat)"
-  },
-  {
-    id: "arts-building",
-    name: "Faculty of Arts and Design",
-    type: "academic",
-    coordinates: [28.098118, -25.540215],
-    description: "Creative arts facility with studios, exhibition spaces, and multimedia laboratories.",
-    facilities: ["Art Studios", "Design Labs", "Exhibition Gallery", "Photography Lab", "Digital Media Center"],
-    hours: "07:00 - 22:00 (Mon-Fri), 08:00 - 16:00 (Sat)"
   }
 ];
 
