@@ -48,6 +48,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         `bbox=${bbox}&` +
         `proximity=${proximity}&` +
         `country=ZA&` +
+        `types=address,poi,place,locality,neighborhood&` +
+        `language=en&` +
         `limit=5`
       );
       
