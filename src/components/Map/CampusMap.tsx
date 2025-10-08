@@ -80,8 +80,30 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         setUserLocation([e.coords.longitude, e.coords.latitude]);
       });
 
-      // Directions control disabled to avoid global geocoder suggestions outside South Africa
-      // If needed later, re-add with a constrained geocoder
+      // Add Mapbox Directions control with South Africa-only constraints
+      const isMobile = window.innerWidth < 768;
+      if (!isMobile) {
+        const directions = new MapboxDirections({
+          accessToken: mapboxgl.accessToken,
+          profile: 'mapbox/driving',
+          unit: 'metric',
+          geometries: 'geojson',
+          alternatives: true,
+          controls: {
+            inputs: true,
+            instructions: true,
+            profileSwitcher: true
+          },
+          geocoder: {
+            countries: 'za',
+            types: 'address,poi,place,locality,neighborhood',
+            language: 'en',
+            limit: 5
+          }
+        });
+
+        map.current.addControl(directions, 'top-left');
+      }
 
 
       // Add 3D buildings layer when style loads
