@@ -68,6 +68,142 @@ export const campusBuildings: Building[] = [
     facilities: ["Medical Consultation", "Pharmacy", "First Aid", "Health Education", "Emergency Care"],
     contact: "+27 12 382 5933",
     hours: "08:00 - 16:00 (Mon-Fri)"
+  },
+  {
+    id: "gymnasium",
+    name: "Gymnasium",
+    type: "sports",
+    coordinates: [28.09571658346241, -25.541342294115843],
+    description: "Campus gymnasium with modern fitness equipment and sports facilities.",
+    facilities: ["Fitness Equipment", "Sports Courts", "Changing Rooms", "Lockers"],
+    hours: "06:00 - 21:00 (Mon-Fri), 08:00 - 18:00 (Sat-Sun)"
+  },
+  {
+    id: "w1",
+    name: "W1",
+    type: "academic",
+    coordinates: [28.095344459581998, -25.542665062712796],
+    description: "Academic building housing classrooms and lecture halls.",
+    facilities: ["Lecture Halls", "Classrooms", "Study Areas"],
+    hours: "07:00 - 20:00 (Mon-Fri)"
+  },
+  {
+    id: "w2",
+    name: "W2",
+    type: "academic",
+    coordinates: [28.095100869913892, -25.5424737705579],
+    description: "Academic building with classrooms and laboratories.",
+    facilities: ["Classrooms", "Laboratories", "Tutorial Rooms"],
+    hours: "07:00 - 20:00 (Mon-Fri)"
+  },
+  {
+    id: "w3",
+    name: "W3",
+    type: "academic",
+    coordinates: [28.094947498641385, -25.54273832345725],
+    description: "Academic building for specialized learning.",
+    facilities: ["Classrooms", "Computer Labs", "Study Areas"],
+    hours: "07:00 - 20:00 (Mon-Fri)"
+  },
+  {
+    id: "w4",
+    name: "W4",
+    type: "academic",
+    coordinates: [28.095466254416053, -25.543141256751525],
+    description: "Academic building with modern facilities.",
+    facilities: ["Lecture Halls", "Classrooms", "Seminar Rooms"],
+    hours: "07:00 - 20:00 (Mon-Fri)"
+  },
+  {
+    id: "building-10",
+    name: "Building 10",
+    type: "academic",
+    coordinates: [28.095708267398646, -25.540013319012207],
+    description: "Academic building with teaching facilities.",
+    facilities: ["Classrooms", "Lecture Halls", "Staff Offices"],
+    hours: "07:00 - 20:00 (Mon-Fri)"
+  },
+  {
+    id: "building-5",
+    name: "Building 5",
+    type: "academic",
+    coordinates: [28.09605587328302, -25.5406371266896],
+    description: "Academic building for lectures and tutorials.",
+    facilities: ["Lecture Rooms", "Tutorial Rooms", "Faculty Offices"],
+    hours: "07:00 - 20:00 (Mon-Fri)"
+  },
+  {
+    id: "pool-area",
+    name: "Pool Area",
+    type: "sports",
+    coordinates: [28.094475862683556, -25.54144273312189],
+    description: "Campus swimming pool and aquatic sports facility.",
+    facilities: ["Swimming Pool", "Changing Rooms", "Lockers", "Poolside Area"],
+    hours: "06:00 - 19:00 (Mon-Fri), 08:00 - 17:00 (Sat-Sun)"
+  },
+  {
+    id: "student-town-admin",
+    name: "Student Town Res Admin",
+    type: "residential",
+    coordinates: [28.095441344174198, -25.54345210349272],
+    description: "Student Town residence administrative office.",
+    facilities: ["Residence Office", "Reception", "Student Support"],
+    contact: "+27 12 382 5944",
+    hours: "08:00 - 17:00 (Mon-Fri)"
+  },
+  {
+    id: "student-town-block-a",
+    name: "Student Town Block A",
+    type: "residential",
+    coordinates: [28.095378727804786, -25.54422820573052],
+    description: "Student Town residence accommodation block.",
+    facilities: ["Student Rooms", "Common Areas", "Study Rooms", "Kitchen Facilities"],
+    hours: "24/7 Access for Residents"
+  },
+  {
+    id: "student-town-block-b",
+    name: "Student Town Block B",
+    type: "residential",
+    coordinates: [28.09489056577614, -25.54387125073618],
+    description: "Student Town residence accommodation block.",
+    facilities: ["Student Rooms", "Common Areas", "Study Rooms", "Kitchen Facilities"],
+    hours: "24/7 Access for Residents"
+  },
+  {
+    id: "student-town-block-c",
+    name: "Student Town Block C",
+    type: "residential",
+    coordinates: [28.095502109416422, -25.543884560941496],
+    description: "Student Town residence accommodation block.",
+    facilities: ["Student Rooms", "Common Areas", "Study Rooms", "Kitchen Facilities"],
+    hours: "24/7 Access for Residents"
+  },
+  {
+    id: "student-town-block-d",
+    name: "Student Town Block D",
+    type: "residential",
+    coordinates: [28.095090390340612, -25.54352779743577],
+    description: "Student Town residence accommodation block.",
+    facilities: ["Student Rooms", "Common Areas", "Study Rooms", "Kitchen Facilities"],
+    hours: "24/7 Access for Residents"
+  },
+  {
+    id: "student-town-block-e",
+    name: "Student Town Block E",
+    type: "residential",
+    coordinates: [28.094777912997003, -25.543089768591297],
+    description: "Student Town residence accommodation block.",
+    facilities: ["Student Rooms", "Common Areas", "Study Rooms", "Kitchen Facilities"],
+    hours: "24/7 Access for Residents"
+  },
+  {
+    id: "netball-court",
+    name: "Netball Court",
+    type: "sports",
+    coordinates: [28.09608247427501, -25.543551392240794],
+    description: "Outdoor netball courts for sports and recreation.",
+    facilities: ["Netball Courts", "Seating Area", "Sports Equipment Storage"],
+    hours: "06:00 - 20:00 (Mon-Sun)"
   }
 ];
 
