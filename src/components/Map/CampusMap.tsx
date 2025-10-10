@@ -25,6 +25,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   const markers = useRef<mapboxgl.Marker[]>([]);
+  const directionsControl = useRef<any>(null);
   const [selectedBuilding, setSelectedBuilding] = useState<Building | null>(null);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [mapboxToken, setMapboxToken] = useState<string>(MAPBOX_TOKEN);
@@ -81,27 +82,29 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       });
 
       // Add Mapbox Directions control with South Africa-only constraints
+      const directions = new MapboxDirections({
+        accessToken: mapboxgl.accessToken,
+        profile: 'mapbox/walking',
+        unit: 'metric',
+        geometries: 'geojson',
+        alternatives: true,
+        controls: {
+          inputs: false,
+          instructions: true,
+          profileSwitcher: true
+        },
+        geocoder: {
+          countries: 'za',
+          types: 'address,poi,place,locality,neighborhood',
+          language: 'en',
+          limit: 5
+        }
+      });
+
+      directionsControl.current = directions;
+      
       const isMobile = window.innerWidth < 768;
       if (!isMobile) {
-        const directions = new MapboxDirections({
-          accessToken: mapboxgl.accessToken,
-          profile: 'mapbox/driving',
-          unit: 'metric',
-          geometries: 'geojson',
-          alternatives: true,
-          controls: {
-            inputs: true,
-            instructions: true,
-            profileSwitcher: true
-          },
-          geocoder: {
-            countries: 'za',
-            types: 'address,poi,place,locality,neighborhood',
-            language: 'en',
-            limit: 5
-          }
-        });
-
         map.current.addControl(directions, 'top-left');
       }
 
@@ -228,6 +231,26 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     setSelectedBuilding(null);
   };
 
+  const handleStartTrip = () => {
+    if (!selectedBuilding || !directionsControl.current) return;
+
+    // Set destination to selected building
+    directionsControl.current.setDestination(selectedBuilding.coordinates);
+    
+    // If user location is available, set it as origin
+    if (userLocation) {
+      directionsControl.current.setOrigin(userLocation);
+    }
+
+    // Show the directions control on mobile if it's not already visible
+    const isMobile = window.innerWidth < 768;
+    if (isMobile && map.current) {
+      if (!map.current.hasControl(directionsControl.current)) {
+        map.current.addControl(directionsControl.current, 'top-left');
+      }
+    }
+  };
+
   if (isTokenModalOpen) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
@@ -274,6 +297,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         onCenterCampus={centerOnCampus}
         selectedBuilding={selectedBuilding}
         userLocation={userLocation}
+        onStartTrip={handleStartTrip}
       />
       
       {selectedBuilding && (
