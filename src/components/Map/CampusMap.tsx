@@ -89,7 +89,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         geometries: 'geojson',
         alternatives: true,
         controls: {
-          inputs: false,
+          inputs: true,
           instructions: true,
           profileSwitcher: true
         },
@@ -102,11 +102,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       });
 
       directionsControl.current = directions;
-      
-      const isMobile = window.innerWidth < 768;
-      if (!isMobile) {
-        map.current.addControl(directions, 'top-left');
-      }
+      map.current.addControl(directions, 'top-left');
 
 
       // Add 3D buildings layer when style loads
