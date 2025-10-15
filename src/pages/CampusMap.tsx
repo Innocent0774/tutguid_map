@@ -24,7 +24,7 @@ const CampusMapPage: React.FC = () => {
 
   return (
     <div className="flex flex-col h-screen bg-background">
-      {searchQuery && <Header />}
+      <Header />
       
       {/* Desktop Search and Filter Controls */}
       <Card className="hidden md:block mx-4 my-4 p-4 bg-card/95 backdrop-blur-sm border shadow-sm">
