@@ -175,7 +175,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         <div class="marker-pin">
           <div class="marker-icon">${getTypeIcon(building.type)}</div>
         </div>
-        <div class="marker-label">${building.name}</div>
+        ${searchQuery ? `<div class="marker-label">${building.name}</div>` : ''}
       `;
 
       const marker = new mapboxgl.Marker(markerElement)
