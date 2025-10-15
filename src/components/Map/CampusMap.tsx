@@ -167,6 +167,9 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     markers.current.forEach(marker => marker.remove());
     markers.current = [];
 
+    // Only show markers when there's a search query
+    if (!searchQuery) return;
+
     // Add markers for filtered buildings
     filteredBuildings.forEach(building => {
       const markerElement = document.createElement('div');
