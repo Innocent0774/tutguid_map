@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { Home, MapPin, Navigation } from 'lucide-react';
+import { Home, MapPin, Navigation, Volume2, VolumeX } from 'lucide-react';
 import { Building } from '../../data/campusBuildings';
 
 interface MapControlsProps {
@@ -8,6 +8,8 @@ interface MapControlsProps {
   selectedBuilding: Building | null;
   userLocation: [number, number] | null;
   onStartTrip?: () => void;
+  voiceEnabled?: boolean;
+  onToggleVoice?: () => void;
 }
 
 export const MapControls: React.FC<MapControlsProps> = ({
@@ -15,15 +17,30 @@ export const MapControls: React.FC<MapControlsProps> = ({
   selectedBuilding,
   userLocation,
   onStartTrip,
+  voiceEnabled = false,
+  onToggleVoice,
 }) => {
   return (
-    <div className="absolute bottom-3 md:bottom-5 right-3 md:right-5 bg-card border rounded-lg p-2 md:p-3 shadow-lg z-10">
+    <div className="absolute bottom-3 md:bottom-5 right-3 md:right-5 bg-card border rounded-lg p-2 md:p-3 shadow-lg z-10 space-y-2">
+      {onToggleVoice && (
+        <Button
+          variant={voiceEnabled ? "default" : "outline"}
+          size="sm"
+          onClick={onToggleVoice}
+          className="flex items-center gap-1 md:gap-2 text-xs md:text-sm w-full"
+        >
+          {voiceEnabled ? <Volume2 className="h-3 w-3 md:h-4 md:w-4" /> : <VolumeX className="h-3 w-3 md:h-4 md:w-4" />}
+          <span className="hidden sm:inline">{voiceEnabled ? 'Voice On' : 'Voice Off'}</span>
+        </Button>
+      )}
+      
+      
       {selectedBuilding && onStartTrip && (
         <Button
           variant="default"
           size="sm"
           onClick={onStartTrip}
-          className="flex items-center gap-1 md:gap-2 text-xs md:text-sm mb-2 w-full"
+          className="flex items-center gap-1 md:gap-2 text-xs md:text-sm w-full"
         >
           <Navigation className="h-3 w-3 md:h-4 md:w-4" />
           <span>Start Trip</span>

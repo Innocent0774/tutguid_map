@@ -7,6 +7,7 @@ import { campusBuildings, CAMPUS_CENTER, type Building } from '@/data/campusBuil
 import { BuildingInfo } from './BuildingInfo';
 import { MapControls } from './MapControls';
 import { LocationMarker } from './LocationMarker';
+import { useTextToSpeech } from '@/hooks/useTextToSpeech';
 
 // Mapbox token
 const MAPBOX_TOKEN = 'pk.eyJ1Ijoic2lobGUtbWF0aG9sZSIsImEiOiJjbWViODZ2aWIxMzY2MmxxdjY0d3BuaW4zIn0.SQKM-kgsUOBB6tSy2t0Ovg';
@@ -30,6 +31,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [mapboxToken, setMapboxToken] = useState<string>(MAPBOX_TOKEN);
   const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
+  const { speak, toggle: toggleVoice, isEnabled: voiceEnabled } = useTextToSpeech();
 
   // Filter buildings based on type and search query
   const filteredBuildings = campusBuildings.filter(building => {
@@ -190,6 +192,9 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         setSelectedBuilding(building);
         onBuildingSelect?.(building);
         
+        // Announce building selection
+        speak(`Selected ${building.name}. ${building.description}`);
+        
         // Fly to building
         map.current?.flyTo({
           center: building.coordinates,
@@ -239,6 +244,9 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     // If user location is available, set it as origin
     if (userLocation) {
       directionsControl.current.setOrigin(userLocation);
+      speak(`Starting navigation to ${selectedBuilding.name}`);
+    } else {
+      speak(`Calculating route to ${selectedBuilding.name}`);
     }
 
     // Show the directions control on mobile if it's not already visible
@@ -297,6 +305,8 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         selectedBuilding={selectedBuilding}
         userLocation={userLocation}
         onStartTrip={handleStartTrip}
+        voiceEnabled={voiceEnabled}
+        onToggleVoice={toggleVoice}
       />
       
       {selectedBuilding && (

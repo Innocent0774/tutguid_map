@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { X, MapPin, Clock, Phone, Navigation } from 'lucide-react';
 import { Building } from '../../data/campusBuildings';
+import { useTextToSpeech } from '@/hooks/useTextToSpeech';
 
 interface BuildingInfoProps {
   building: Building;
@@ -16,6 +17,21 @@ export const BuildingInfo: React.FC<BuildingInfoProps> = ({
   onClose,
   userLocation
 }) => {
+  const { speak, isEnabled } = useTextToSpeech();
+
+  useEffect(() => {
+    if (isEnabled && building) {
+      const distance = calculateDistance();
+      const distanceText = distance ? `. Located ${distance}` : '';
+      const facilitiesText = building.facilities?.length 
+        ? `. Facilities include ${building.facilities.join(', ')}` 
+        : '';
+      const hoursText = building.hours ? `. Open ${building.hours}` : '';
+      
+      speak(`${building.name}${distanceText}. ${building.description}${facilitiesText}${hoursText}`);
+    }
+  }, [building.name]);
+
   const getTypeColor = (type: Building['type']): string => {
     const typeColors = {
       academic: '#3b82f6',
@@ -65,6 +81,7 @@ export const BuildingInfo: React.FC<BuildingInfoProps> = ({
   const openDirections = () => {
     const [lng, lat] = building.coordinates;
     const url = `https://maps.google.com/maps?daddr=${lat},${lng}`;
+    speak(`Opening directions to ${building.name} in Google Maps`);
     window.open(url, '_blank');
   };
 
