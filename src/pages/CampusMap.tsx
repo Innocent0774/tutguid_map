@@ -71,7 +71,7 @@ const CampusMapPage: React.FC = () => {
       </div>
 
       {/* Map Container */}
-      <div className="flex-1 mx-2 md:mx-4 my-2 md:my-0 md:mb-4 rounded-lg overflow-hidden shadow-lg">
+      <div className="flex-1 mx-2 md:mx-4 my-2 md:my-0 md:mb-4 rounded-lg shadow-lg relative">
         <CampusMap
           selectedBuildingType={selectedBuildingType}
           searchQuery={searchQuery}

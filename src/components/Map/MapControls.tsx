@@ -21,7 +21,10 @@ export const MapControls: React.FC<MapControlsProps> = ({
   onToggleVoice,
 }) => {
   return (
-    <div className="absolute bottom-3 md:bottom-5 right-3 md:right-5 bg-card border rounded-lg p-2 md:p-3 shadow-lg z-10 space-y-2">
+    <div 
+      className="absolute bottom-3 md:bottom-5 right-3 md:right-5 bg-card border rounded-lg p-2 md:p-3 shadow-lg space-y-2" 
+      style={{ zIndex: 9999 }}
+    >
       {onToggleVoice && (
         <Button
           variant={voiceEnabled ? "default" : "outline"}
