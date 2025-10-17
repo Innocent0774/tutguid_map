@@ -22,7 +22,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
 }) => {
   return (
     <div 
-      className="absolute bottom-3 md:bottom-5 right-3 md:right-5 bg-card border rounded-lg p-2 md:p-3 shadow-lg space-y-2" 
+      className="absolute bottom-20 md:bottom-5 right-3 md:right-5 bg-card border rounded-lg p-2 md:p-3 shadow-lg space-y-2" 
       style={{ zIndex: 9999 }}
     >
       {onToggleVoice && (
