@@ -30,10 +30,10 @@ export const MapControls: React.FC<MapControlsProps> = ({
           variant={voiceEnabled ? "default" : "outline"}
           size="sm"
           onClick={onToggleVoice}
-          className="flex items-center gap-1 md:gap-2 text-xs md:text-sm w-full"
+          className="flex items-center gap-1 md:gap-2 text-xs md:text-sm w-full justify-center"
         >
-          {voiceEnabled ? <Volume2 className="h-3 w-3 md:h-4 md:w-4" /> : <VolumeX className="h-3 w-3 md:h-4 md:w-4" />}
-          <span className="hidden sm:inline">{voiceEnabled ? 'Voice On' : 'Voice Off'}</span>
+          {voiceEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          <span>{voiceEnabled ? 'Voice On' : 'Voice Off'}</span>
         </Button>
       )}
       
@@ -43,9 +43,9 @@ export const MapControls: React.FC<MapControlsProps> = ({
           variant="default"
           size="sm"
           onClick={onStartTrip}
-          className="flex items-center gap-1 md:gap-2 text-xs md:text-sm w-full"
+          className="flex items-center gap-1 md:gap-2 text-xs md:text-sm w-full justify-center"
         >
-          <Navigation className="h-3 w-3 md:h-4 md:w-4" />
+          <Navigation className="h-4 w-4" />
           <span>Start Trip</span>
         </Button>
       )}
@@ -54,10 +54,10 @@ export const MapControls: React.FC<MapControlsProps> = ({
         variant={selectedBuilding ? "outline" : "default"}
         size="sm"
         onClick={onCenterCampus}
-        className="flex items-center gap-1 md:gap-2 text-xs md:text-sm w-full"
+        className="flex items-center gap-1 md:gap-2 text-xs md:text-sm w-full justify-center"
       >
-        <Home className="h-3 w-3 md:h-4 md:w-4" />
-        <span className="hidden sm:inline">Campus View</span>
+        <Home className="h-4 w-4" />
+        <span>Campus View</span>
       </Button>
       
       {userLocation && (
