@@ -27,6 +27,12 @@ export const CampusMap: React.FC<CampusMapProps> = ({
   const map = useRef<mapboxgl.Map | null>(null);
   const markers = useRef<mapboxgl.Marker[]>([]);
   const directionsControl = useRef<any>(null);
+  const userMarker = useRef<mapboxgl.Marker | null>(null);
+  const watchId = useRef<number | null>(null);
+  const currentRoute = useRef<any>(null);
+  const lastInstruction = useRef<string>('');
+  const hasArrived = useRef<boolean>(false);
+  const isNavigating = useRef<boolean>(false);
   const [selectedBuilding, setSelectedBuilding] = useState<Building | null>(null);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [mapboxToken, setMapboxToken] = useState<string>(MAPBOX_TOKEN);
@@ -83,6 +89,9 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         setUserLocation([e.coords.longitude, e.coords.latitude]);
       });
 
+      // Start continuous location tracking
+      startLocationTracking();
+
       // Add Mapbox Directions control with South Africa-only constraints
       const directions = new MapboxDirections({
         accessToken: mapboxgl.accessToken,
@@ -105,6 +114,24 @@ export const CampusMap: React.FC<CampusMapProps> = ({
 
       directionsControl.current = directions;
       map.current.addControl(directions, 'top-left');
+
+      // Listen for route changes
+      directions.on('route', (e: any) => {
+        if (e.route && e.route.length > 0) {
+          currentRoute.current = e.route[0];
+          hasArrived.current = false;
+          isNavigating.current = true;
+          announceNextInstruction();
+        }
+      });
+
+      // Listen for route clear
+      directions.on('clear', () => {
+        currentRoute.current = null;
+        hasArrived.current = false;
+        isNavigating.current = false;
+        lastInstruction.current = '';
+      });
 
       setTimeout(() => {
         const cyclingBtn = document.querySelector('.mapbox-directions-profile-cycling');
@@ -164,6 +191,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     }
 
     return () => {
+      stopLocationTracking();
       map.current?.remove();
     };
   }, [mapboxToken]);
@@ -214,6 +242,180 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       markers.current.push(marker);
     });
   }, [filteredBuildings, onBuildingSelect]);
+
+  // Start continuous location tracking
+  const startLocationTracking = () => {
+    if (!navigator.geolocation) {
+      console.warn('Geolocation not supported');
+      return;
+    }
+
+    watchId.current = navigator.geolocation.watchPosition(
+      (position) => {
+        const newLocation: [number, number] = [
+          position.coords.longitude,
+          position.coords.latitude
+        ];
+        setUserLocation(newLocation);
+        updateUserMarker(newLocation);
+        
+        // Check if user is navigating and potentially off route
+        if (isNavigating.current && currentRoute.current) {
+          checkRouteDeviation(newLocation);
+          checkArrival(newLocation);
+        }
+      },
+      (error) => {
+        console.error('Location tracking error:', error);
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 0,
+        timeout: 5000
+      }
+    );
+  };
+
+  const stopLocationTracking = () => {
+    if (watchId.current !== null) {
+      navigator.geolocation.clearWatch(watchId.current);
+      watchId.current = null;
+    }
+  };
+
+  const updateUserMarker = (location: [number, number]) => {
+    if (!map.current) return;
+
+    if (userMarker.current) {
+      userMarker.current.setLngLat(location);
+    } else {
+      const el = document.createElement('div');
+      el.className = 'user-location-marker';
+      el.style.width = '20px';
+      el.style.height = '20px';
+      el.style.backgroundColor = '#4285F4';
+      el.style.border = '3px solid white';
+      el.style.borderRadius = '50%';
+      el.style.boxShadow = '0 0 10px rgba(66, 133, 244, 0.6)';
+
+      userMarker.current = new mapboxgl.Marker(el)
+        .setLngLat(location)
+        .addTo(map.current);
+    }
+  };
+
+  // Calculate distance between two coordinates in meters
+  const calculateDistance = (coord1: [number, number], coord2: [number, number]) => {
+    const R = 6371e3; // Earth radius in meters
+    const φ1 = coord1[1] * Math.PI / 180;
+    const φ2 = coord2[1] * Math.PI / 180;
+    const Δφ = (coord2[1] - coord1[1]) * Math.PI / 180;
+    const Δλ = (coord2[0] - coord1[0]) * Math.PI / 180;
+
+    const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+              Math.cos(φ1) * Math.cos(φ2) *
+              Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+    return R * c;
+  };
+
+  // Check if user has deviated from route
+  const checkRouteDeviation = (userLoc: [number, number]) => {
+    if (!currentRoute.current || !currentRoute.current.geometry) return;
+
+    const routeCoordinates = currentRoute.current.geometry.coordinates;
+    let minDistance = Infinity;
+
+    // Find minimum distance to route line
+    for (let i = 0; i < routeCoordinates.length - 1; i++) {
+      const distance = pointToLineDistance(
+        userLoc,
+        routeCoordinates[i],
+        routeCoordinates[i + 1]
+      );
+      minDistance = Math.min(minDistance, distance);
+    }
+
+    // If user is more than 30 meters off route, trigger rerouting
+    if (minDistance > 30) {
+      triggerReroute(userLoc);
+    }
+  };
+
+  // Calculate distance from point to line segment
+  const pointToLineDistance = (
+    point: [number, number],
+    lineStart: [number, number],
+    lineEnd: [number, number]
+  ) => {
+    const distToStart = calculateDistance(point, lineStart);
+    const distToEnd = calculateDistance(point, lineEnd);
+    const lineDist = calculateDistance(lineStart, lineEnd);
+
+    if (lineDist === 0) return distToStart;
+
+    const t = Math.max(0, Math.min(1,
+      ((point[0] - lineStart[0]) * (lineEnd[0] - lineStart[0]) +
+       (point[1] - lineStart[1]) * (lineEnd[1] - lineStart[1])) /
+      (lineDist * lineDist)
+    ));
+
+    const projection: [number, number] = [
+      lineStart[0] + t * (lineEnd[0] - lineStart[0]),
+      lineStart[1] + t * (lineEnd[1] - lineStart[1])
+    ];
+
+    return calculateDistance(point, projection);
+  };
+
+  // Trigger automatic rerouting
+  const triggerReroute = (userLoc: [number, number]) => {
+    if (!directionsControl.current || !selectedBuilding) return;
+
+    speak('You are off route. Recalculating route.');
+    
+    // Set new origin to current location
+    directionsControl.current.setOrigin(userLoc);
+    directionsControl.current.setDestination(selectedBuilding.coordinates);
+  };
+
+  // Check if user has arrived at destination
+  const checkArrival = (userLoc: [number, number]) => {
+    if (!selectedBuilding || hasArrived.current) return;
+
+    const distanceToDestination = calculateDistance(
+      userLoc,
+      selectedBuilding.coordinates
+    );
+
+    // If within 15 meters of destination, announce arrival
+    if (distanceToDestination < 15) {
+      hasArrived.current = true;
+      isNavigating.current = false;
+      speak(`You have arrived at ${selectedBuilding.name}`);
+    }
+  };
+
+  // Announce next turn instruction
+  const announceNextInstruction = () => {
+    if (!currentRoute.current || !currentRoute.current.legs) return;
+
+    const legs = currentRoute.current.legs;
+    if (legs.length === 0 || !legs[0].steps) return;
+
+    const steps = legs[0].steps;
+    if (steps.length === 0) return;
+
+    // Get the first instruction
+    const firstStep = steps[0];
+    const instruction = firstStep.maneuver?.instruction || '';
+
+    if (instruction && instruction !== lastInstruction.current) {
+      lastInstruction.current = instruction;
+      speak(instruction);
+    }
+  };
 
   const getTypeIcon = (type: Building['type']) => {
     const icons = {
