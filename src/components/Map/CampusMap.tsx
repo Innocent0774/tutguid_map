@@ -92,7 +92,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         alternatives: true,
         controls: {
           inputs: true,
-          instructions: true,
+          instructions: false,
           profileSwitcher: true
         },
         geocoder: {
@@ -105,6 +105,13 @@ export const CampusMap: React.FC<CampusMapProps> = ({
 
       directionsControl.current = directions;
       map.current.addControl(directions, 'top-left');
+
+      setTimeout(() => {
+        const cyclingBtn = document.querySelector('.mapbox-directions-profile-cycling');
+        const trafficBtn = document.querySelector('.mapbox-directions-profile-traffic');
+        cyclingBtn?.remove();
+        trafficBtn?.remove();
+      }, 500);
 
 
       // Add 3D buildings layer when style loads
