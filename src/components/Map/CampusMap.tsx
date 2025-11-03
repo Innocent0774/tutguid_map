@@ -33,10 +33,13 @@ export const CampusMap: React.FC<CampusMapProps> = ({
   const lastInstruction = useRef<string>('');
   const hasArrived = useRef<boolean>(false);
   const isNavigating = useRef<boolean>(false);
+  const originSet = useRef<boolean>(false);
   const [selectedBuilding, setSelectedBuilding] = useState<Building | null>(null);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [mapboxToken, setMapboxToken] = useState<string>(MAPBOX_TOKEN);
   const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
+  const [hasDestination, setHasDestination] = useState(false);
+  const [isRouteReady, setIsRouteReady] = useState(false);
   const { speak, toggle: toggleVoice, isEnabled: voiceEnabled } = useTextToSpeech();
 
   // Filter buildings based on type and search query
@@ -86,11 +89,23 @@ export const CampusMap: React.FC<CampusMapProps> = ({
 
       // Listen for user location updates
       geolocateControl.on('geolocate', (e: any) => {
-        setUserLocation([e.coords.longitude, e.coords.latitude]);
+        const location: [number, number] = [e.coords.longitude, e.coords.latitude];
+        setUserLocation(location);
+        
+        // Auto-set origin to user location if not already set
+        if (directionsControl.current && !originSet.current) {
+          directionsControl.current.setOrigin(location);
+          originSet.current = true;
+        }
       });
 
-      // Start continuous location tracking
+      // Start continuous location tracking and auto-trigger geolocate
       startLocationTracking();
+      
+      // Auto-trigger geolocation on load
+      setTimeout(() => {
+        geolocateControl.trigger();
+      }, 1000);
 
       // Add Mapbox Directions control with South Africa-only constraints
       const directions = new MapboxDirections({
@@ -120,8 +135,13 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         if (e.route && e.route.length > 0) {
           currentRoute.current = e.route[0];
           hasArrived.current = false;
-          isNavigating.current = true;
-          announceNextInstruction();
+          setIsRouteReady(true);
+          
+          // Announce route summary
+          const route = e.route[0];
+          const distanceKm = (route.distance / 1000).toFixed(1);
+          const durationMin = Math.round(route.duration / 60);
+          speak(`Route found. Distance: ${distanceKm} kilometers. Estimated time: ${durationMin} minutes.`);
         }
       });
 
@@ -131,6 +151,16 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         hasArrived.current = false;
         isNavigating.current = false;
         lastInstruction.current = '';
+        setHasDestination(false);
+        setIsRouteReady(false);
+        originSet.current = false;
+      });
+      
+      // Listen for destination changes
+      directions.on('destination', (e: any) => {
+        if (e.feature) {
+          setHasDestination(true);
+        }
       });
 
       setTimeout(() => {
@@ -258,6 +288,12 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         ];
         setUserLocation(newLocation);
         updateUserMarker(newLocation);
+        
+        // Auto-set origin if not set
+        if (directionsControl.current && !originSet.current) {
+          directionsControl.current.setOrigin(newLocation);
+          originSet.current = true;
+        }
         
         // Check if user is navigating and potentially off route
         if (isNavigating.current && currentRoute.current) {
@@ -451,20 +487,20 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     directionsControl.current.setDestination(selectedBuilding.coordinates);
     
     // If user location is available, set it as origin
-    if (userLocation) {
+    if (userLocation && !originSet.current) {
       directionsControl.current.setOrigin(userLocation);
-      speak(`Starting navigation to ${selectedBuilding.name}`);
-    } else {
-      speak(`Calculating route to ${selectedBuilding.name}`);
+      originSet.current = true;
     }
-
-    // Show the directions control on mobile if it's not already visible
-    const isMobile = window.innerWidth < 768;
-    if (isMobile && map.current) {
-      if (!map.current.hasControl(directionsControl.current)) {
-        map.current.addControl(directionsControl.current, 'top-left');
-      }
-    }
+    
+    speak(`Starting navigation to ${selectedBuilding.name}`);
+  };
+  
+  const handleStartNavigation = () => {
+    if (!isRouteReady) return;
+    
+    isNavigating.current = true;
+    speak('Navigation started. Follow the directions.');
+    announceNextInstruction();
   };
 
   if (isTokenModalOpen) {
@@ -514,6 +550,9 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         selectedBuilding={selectedBuilding}
         userLocation={userLocation}
         onStartTrip={handleStartTrip}
+        onStartNavigation={handleStartNavigation}
+        isRouteReady={isRouteReady}
+        isNavigating={isNavigating.current}
         voiceEnabled={voiceEnabled}
         onToggleVoice={toggleVoice}
       />

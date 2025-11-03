@@ -8,6 +8,9 @@ interface MapControlsProps {
   selectedBuilding: Building | null;
   userLocation: [number, number] | null;
   onStartTrip?: () => void;
+  onStartNavigation?: () => void;
+  isRouteReady?: boolean;
+  isNavigating?: boolean;
   voiceEnabled?: boolean;
   onToggleVoice?: () => void;
 }
@@ -17,6 +20,9 @@ export const MapControls: React.FC<MapControlsProps> = ({
   selectedBuilding,
   userLocation,
   onStartTrip,
+  onStartNavigation,
+  isRouteReady = false,
+  isNavigating = false,
   voiceEnabled = false,
   onToggleVoice,
 }) => {
@@ -38,7 +44,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
       )}
       
       
-      {selectedBuilding && onStartTrip && (
+      {selectedBuilding && onStartTrip && !isNavigating && (
         <Button
           variant="default"
           size="sm"
@@ -48,6 +54,25 @@ export const MapControls: React.FC<MapControlsProps> = ({
           <Navigation className="h-4 w-4" />
           <span>Start Trip</span>
         </Button>
+      )}
+      
+      {isRouteReady && onStartNavigation && !isNavigating && (
+        <Button
+          variant="default"
+          size="sm"
+          onClick={onStartNavigation}
+          className="flex items-center gap-1 md:gap-2 text-xs md:text-sm w-full justify-center bg-gradient-to-r from-primary to-primary/80 hover:opacity-90"
+        >
+          <Navigation className="h-4 w-4" />
+          <span>Start Navigation</span>
+        </Button>
+      )}
+      
+      {isNavigating && (
+        <div className="flex items-center gap-1 px-3 py-2 bg-primary text-primary-foreground rounded-md text-xs md:text-sm w-full justify-center font-medium">
+          <Navigation className="h-4 w-4 animate-pulse" />
+          <span>Navigating...</span>
+        </div>
       )}
       
       <Button
