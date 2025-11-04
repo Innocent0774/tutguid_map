@@ -30,10 +30,12 @@ export const CampusMap: React.FC<CampusMapProps> = ({
   const userMarker = useRef<mapboxgl.Marker | null>(null);
   const watchId = useRef<number | null>(null);
   const currentRoute = useRef<any>(null);
+  const currentStepIndex = useRef<number>(0);
   const lastInstruction = useRef<string>('');
   const hasArrived = useRef<boolean>(false);
   const isNavigating = useRef<boolean>(false);
   const originSet = useRef<boolean>(false);
+  const lastKnownLocation = useRef<[number, number] | null>(null);
   const [selectedBuilding, setSelectedBuilding] = useState<Building | null>(null);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [mapboxToken, setMapboxToken] = useState<string>(MAPBOX_TOKEN);
@@ -134,6 +136,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       directions.on('route', (e: any) => {
         if (e.route && e.route.length > 0) {
           currentRoute.current = e.route[0];
+          currentStepIndex.current = 0;
           hasArrived.current = false;
           setIsRouteReady(true);
           
@@ -148,6 +151,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       // Listen for route clear
       directions.on('clear', () => {
         currentRoute.current = null;
+        currentStepIndex.current = 0;
         hasArrived.current = false;
         isNavigating.current = false;
         lastInstruction.current = '';
@@ -286,6 +290,16 @@ export const CampusMap: React.FC<CampusMapProps> = ({
           position.coords.longitude,
           position.coords.latitude
         ];
+        
+        // Only update if user has moved more than 2 meters (prevents GPS drift)
+        if (lastKnownLocation.current) {
+          const distanceMoved = calculateDistance(lastKnownLocation.current, newLocation);
+          if (distanceMoved < 2) {
+            return; // Ignore small movements (GPS drift)
+          }
+        }
+        
+        lastKnownLocation.current = newLocation;
         setUserLocation(newLocation);
         updateUserMarker(newLocation);
         
@@ -295,10 +309,12 @@ export const CampusMap: React.FC<CampusMapProps> = ({
           originSet.current = true;
         }
         
-        // Check if user is navigating and potentially off route
+        // Check if user is navigating
         if (isNavigating.current && currentRoute.current) {
+          checkNavigationProgress(newLocation);
           checkRouteDeviation(newLocation);
           checkArrival(newLocation);
+          updateCameraToFollowUser(newLocation);
         }
       },
       (error) => {
@@ -433,7 +449,41 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     }
   };
 
-  // Announce next turn instruction
+  // Check navigation progress and announce next steps
+  const checkNavigationProgress = (userLoc: [number, number]) => {
+    if (!currentRoute.current || !currentRoute.current.legs) return;
+
+    const legs = currentRoute.current.legs;
+    if (legs.length === 0 || !legs[0].steps) return;
+
+    const steps = legs[0].steps;
+    if (steps.length === 0 || currentStepIndex.current >= steps.length) return;
+
+    const currentStep = steps[currentStepIndex.current];
+    const nextStep = steps[currentStepIndex.current + 1];
+
+    if (!currentStep || !nextStep) return;
+
+    // Get the start location of the next step
+    const nextStepStart = nextStep.maneuver?.location;
+    if (!nextStepStart) return;
+
+    const nextStepLocation: [number, number] = [nextStepStart[0], nextStepStart[1]];
+    const distanceToNextStep = calculateDistance(userLoc, nextStepLocation);
+
+    // If within 15 meters of next step, announce it and move to next step
+    if (distanceToNextStep < 15) {
+      const nextInstruction = nextStep.maneuver?.instruction || '';
+      
+      if (nextInstruction && nextInstruction !== lastInstruction.current) {
+        lastInstruction.current = nextInstruction;
+        speak(nextInstruction);
+        currentStepIndex.current++;
+      }
+    }
+  };
+
+  // Announce first turn instruction
   const announceNextInstruction = () => {
     if (!currentRoute.current || !currentRoute.current.legs) return;
 
@@ -443,14 +493,49 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     const steps = legs[0].steps;
     if (steps.length === 0) return;
 
-    // Get the first instruction
-    const firstStep = steps[0];
-    const instruction = firstStep.maneuver?.instruction || '';
+    // Get the current step instruction
+    const currentStep = steps[currentStepIndex.current];
+    const instruction = currentStep.maneuver?.instruction || '';
 
     if (instruction && instruction !== lastInstruction.current) {
       lastInstruction.current = instruction;
       speak(instruction);
     }
+  };
+
+  // Update camera to follow user's direction
+  const updateCameraToFollowUser = (userLoc: [number, number]) => {
+    if (!map.current || !lastKnownLocation.current) return;
+
+    // Calculate bearing based on movement direction
+    const bearing = calculateBearing(lastKnownLocation.current, userLoc);
+
+    // Smoothly update camera to follow user
+    map.current.easeTo({
+      center: userLoc,
+      bearing: bearing,
+      pitch: 60,
+      zoom: 18,
+      duration: 1000
+    });
+  };
+
+  // Calculate bearing between two coordinates
+  const calculateBearing = (start: [number, number], end: [number, number]) => {
+    const startLat = start[1] * Math.PI / 180;
+    const startLng = start[0] * Math.PI / 180;
+    const endLat = end[1] * Math.PI / 180;
+    const endLng = end[0] * Math.PI / 180;
+
+    const dLng = endLng - startLng;
+
+    const y = Math.sin(dLng) * Math.cos(endLat);
+    const x = Math.cos(startLat) * Math.sin(endLat) -
+              Math.sin(startLat) * Math.cos(endLat) * Math.cos(dLng);
+
+    const bearing = Math.atan2(y, x) * 180 / Math.PI;
+
+    return (bearing + 360) % 360; // Normalize to 0-360
   };
 
   const getTypeIcon = (type: Building['type']) => {
@@ -499,6 +584,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     if (!isRouteReady) return;
     
     isNavigating.current = true;
+    currentStepIndex.current = 0;
     speak('Navigation started. Follow the directions.');
     announceNextInstruction();
   };
