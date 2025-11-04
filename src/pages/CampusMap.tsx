@@ -27,7 +27,7 @@ const CampusMapPage: React.FC = () => {
       <Header />
       
       {/* Desktop Search and Filter Controls */}
-      <Card className="hidden md:block mx-4 my-4 p-4 bg-card/95 backdrop-blur-sm border shadow-sm">
+      <Card className="hidden md:block mx-4 my-4 p-4 bg-card/95 backdrop-blur-sm border shadow-sm relative z-20">
         <div className="space-y-4">
           <SearchBar
             onBuildingSelect={handleBuildingSelect}
@@ -42,7 +42,7 @@ const CampusMapPage: React.FC = () => {
       </Card>
 
       {/* Mobile Search Drawer */}
-      <div className="md:hidden mx-4 mt-4">
+      <div className="md:hidden mx-4 mt-4 relative z-20">
         <Drawer>
           <DrawerTrigger asChild>
             <Button variant="outline" className="w-full flex items-center gap-2 justify-center">
@@ -51,7 +51,7 @@ const CampusMapPage: React.FC = () => {
               <Filter className="h-4 w-4" />
             </Button>
           </DrawerTrigger>
-          <DrawerContent className="max-h-[80vh]">
+          <DrawerContent className="max-h-[80vh] z-50">
             <DrawerHeader>
               <DrawerTitle>Search & Filter</DrawerTitle>
             </DrawerHeader>

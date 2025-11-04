@@ -36,6 +36,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
   const isNavigating = useRef<boolean>(false);
   const originSet = useRef<boolean>(false);
   const lastKnownLocation = useRef<[number, number] | null>(null);
+  const traveledPath = useRef<[number, number][]>([]);
   const [selectedBuilding, setSelectedBuilding] = useState<Building | null>(null);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [mapboxToken, setMapboxToken] = useState<string>(MAPBOX_TOKEN);
@@ -158,6 +159,8 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         setHasDestination(false);
         setIsRouteReady(false);
         originSet.current = false;
+        traveledPath.current = [];
+        removeProgressLayers();
       });
       
       // Listen for destination changes
@@ -311,6 +314,8 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         
         // Check if user is navigating
         if (isNavigating.current && currentRoute.current) {
+          traveledPath.current.push(newLocation);
+          updateProgressVisualization(newLocation);
           checkNavigationProgress(newLocation);
           checkRouteDeviation(newLocation);
           checkArrival(newLocation);
@@ -505,18 +510,27 @@ export const CampusMap: React.FC<CampusMapProps> = ({
 
   // Update camera to follow user's direction
   const updateCameraToFollowUser = (userLoc: [number, number]) => {
-    if (!map.current || !lastKnownLocation.current) return;
+    if (!map.current) return;
 
-    // Calculate bearing based on movement direction
-    const bearing = calculateBearing(lastKnownLocation.current, userLoc);
+    let bearing = map.current.getBearing();
+    
+    // Calculate bearing based on movement direction if we have previous location
+    if (lastKnownLocation.current) {
+      const distance = calculateDistance(lastKnownLocation.current, userLoc);
+      // Only update bearing if user moved more than 5 meters (avoid jitter)
+      if (distance > 5) {
+        bearing = calculateBearing(lastKnownLocation.current, userLoc);
+      }
+    }
 
-    // Smoothly update camera to follow user
+    // Smoothly update camera to follow user with higher pitch for better perspective
     map.current.easeTo({
       center: userLoc,
       bearing: bearing,
-      pitch: 60,
-      zoom: 18,
-      duration: 1000
+      pitch: 65,
+      zoom: 19,
+      duration: 1000,
+      essential: true
     });
   };
 
@@ -585,8 +599,127 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     
     isNavigating.current = true;
     currentStepIndex.current = 0;
+    traveledPath.current = userLocation ? [userLocation] : [];
     speak('Navigation started. Follow the directions.');
     announceNextInstruction();
+  };
+
+  // Update progress visualization layers
+  const updateProgressVisualization = (userLoc: [number, number]) => {
+    if (!map.current || !currentRoute.current) return;
+
+    const routeCoordinates = currentRoute.current.geometry.coordinates;
+    
+    // Find closest point on route to user
+    let closestIndex = 0;
+    let minDistance = Infinity;
+    
+    routeCoordinates.forEach((coord: [number, number], index: number) => {
+      const distance = calculateDistance(userLoc, coord);
+      if (distance < minDistance) {
+        minDistance = distance;
+        closestIndex = index;
+      }
+    });
+
+    // Split route into traveled and remaining
+    const remainingRoute = routeCoordinates.slice(closestIndex);
+
+    // Update or create layers
+    if (map.current.getSource('remaining-route')) {
+      (map.current.getSource('remaining-route') as mapboxgl.GeoJSONSource).setData({
+        type: 'Feature',
+        properties: {},
+        geometry: {
+          type: 'LineString',
+          coordinates: remainingRoute
+        }
+      });
+    } else {
+      map.current.addSource('remaining-route', {
+        type: 'geojson',
+        data: {
+          type: 'Feature',
+          properties: {},
+          geometry: {
+            type: 'LineString',
+            coordinates: remainingRoute
+          }
+        }
+      });
+
+      map.current.addLayer({
+        id: 'remaining-route-line',
+        type: 'line',
+        source: 'remaining-route',
+        layout: {
+          'line-join': 'round',
+          'line-cap': 'round'
+        },
+        paint: {
+          'line-color': '#4285F4',
+          'line-width': 6,
+          'line-opacity': 0.8
+        }
+      });
+    }
+
+    // Update traveled path
+    if (map.current.getSource('traveled-route')) {
+      (map.current.getSource('traveled-route') as mapboxgl.GeoJSONSource).setData({
+        type: 'Feature',
+        properties: {},
+        geometry: {
+          type: 'LineString',
+          coordinates: traveledPath.current
+        }
+      });
+    } else {
+      map.current.addSource('traveled-route', {
+        type: 'geojson',
+        data: {
+          type: 'Feature',
+          properties: {},
+          geometry: {
+            type: 'LineString',
+            coordinates: traveledPath.current
+          }
+        }
+      });
+
+      map.current.addLayer({
+        id: 'traveled-route-line',
+        type: 'line',
+        source: 'traveled-route',
+        layout: {
+          'line-join': 'round',
+          'line-cap': 'round'
+        },
+        paint: {
+          'line-color': '#34A853',
+          'line-width': 6,
+          'line-opacity': 0.6
+        }
+      });
+    }
+  };
+
+  // Remove progress layers
+  const removeProgressLayers = () => {
+    if (!map.current) return;
+    
+    if (map.current.getLayer('remaining-route-line')) {
+      map.current.removeLayer('remaining-route-line');
+    }
+    if (map.current.getSource('remaining-route')) {
+      map.current.removeSource('remaining-route');
+    }
+    if (map.current.getLayer('traveled-route-line')) {
+      map.current.removeLayer('traveled-route-line');
+    }
+    if (map.current.getSource('traveled-route')) {
+      map.current.removeSource('traveled-route');
+    }
   };
 
   if (isTokenModalOpen) {
