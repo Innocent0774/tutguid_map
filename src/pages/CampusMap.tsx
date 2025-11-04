@@ -13,6 +13,7 @@ const CampusMapPage: React.FC = () => {
   const [selectedBuildingType, setSelectedBuildingType] = useState<Building['type'] | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBuilding, setSelectedBuilding] = useState<Building | null>(null);
+  const [isSearchDrawerOpen, setIsSearchDrawerOpen] = useState(false);
 
   const handleBuildingSelect = (building: Building | null) => {
     setSelectedBuilding(building);
@@ -43,7 +44,7 @@ const CampusMapPage: React.FC = () => {
 
       {/* Mobile Search Drawer */}
       <div className="md:hidden mx-4 mt-4 relative z-20">
-        <Drawer>
+        <Drawer onOpenChange={setIsSearchDrawerOpen}>
           <DrawerTrigger asChild>
             <Button variant="outline" className="w-full flex items-center gap-2 justify-center">
               <Search className="h-4 w-4" />
@@ -76,6 +77,7 @@ const CampusMapPage: React.FC = () => {
           selectedBuildingType={selectedBuildingType}
           searchQuery={searchQuery}
           onBuildingSelect={handleBuildingSelect}
+          isSearchDrawerOpen={isSearchDrawerOpen}
         />
       </div>
     </div>

@@ -16,12 +16,14 @@ interface CampusMapProps {
   selectedBuildingType?: Building['type'] | 'all';
   searchQuery?: string;
   onBuildingSelect?: (building: Building | null) => void;
+  isSearchDrawerOpen?: boolean;
 }
 
 export const CampusMap: React.FC<CampusMapProps> = ({
   selectedBuildingType = 'all',
   searchQuery = '',
-  onBuildingSelect
+  onBuildingSelect,
+  isSearchDrawerOpen = false
 }) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
@@ -774,6 +776,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         isNavigating={isNavigating.current}
         voiceEnabled={voiceEnabled}
         onToggleVoice={toggleVoice}
+        isSearchDrawerOpen={isSearchDrawerOpen}
       />
       
       {selectedBuilding && (
