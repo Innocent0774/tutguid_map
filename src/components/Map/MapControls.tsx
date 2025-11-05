@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { Home, MapPin, Navigation, Volume2, VolumeX } from 'lucide-react';
+import { Home, MapPin, Navigation, Volume2, VolumeX, XCircle } from 'lucide-react';
 import { Building } from '../../data/campusBuildings';
 
 interface MapControlsProps {
@@ -9,6 +9,7 @@ interface MapControlsProps {
   userLocation: [number, number] | null;
   onStartTrip?: () => void;
   onStartNavigation?: () => void;
+  onStopNavigation?: () => void;
   isRouteReady?: boolean;
   isNavigating?: boolean;
   voiceEnabled?: boolean;
@@ -22,6 +23,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
   userLocation,
   onStartTrip,
   onStartNavigation,
+  onStopNavigation,
   isRouteReady = false,
   isNavigating = false,
   voiceEnabled = false,
@@ -76,10 +78,24 @@ export const MapControls: React.FC<MapControlsProps> = ({
       )}
       
       {isNavigating && (
-        <div className="flex items-center gap-1 px-3 py-2 bg-primary text-primary-foreground rounded-md text-xs md:text-sm w-full justify-center font-medium">
-          <Navigation className="h-4 w-4 animate-pulse" />
-          <span>Navigating...</span>
-        </div>
+        <>
+          {onStopNavigation && (
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={onStopNavigation}
+              className="flex items-center gap-1 md:gap-2 text-xs md:text-sm w-full justify-center"
+            >
+              <XCircle className="h-4 w-4" />
+              <span>Stop Navigation</span>
+            </Button>
+          )}
+          
+          <div className="flex items-center gap-1 px-3 py-2 bg-primary text-primary-foreground rounded-md text-xs md:text-sm w-full justify-center font-medium">
+            <Navigation className="h-4 w-4 animate-pulse" />
+            <span>Navigating...</span>
+          </div>
+        </>
       )}
       
       <Button

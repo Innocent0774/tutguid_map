@@ -148,8 +148,6 @@ export const CampusMap: React.FC<CampusMapProps> = ({
           const distanceKm = (route.distance / 1000).toFixed(1);
           const durationMin = Math.round(route.duration / 60);
           speak(`Route found. Distance: ${distanceKm} kilometers. Estimated time: ${durationMin} minutes.`);
-          
-          // Don't hide the route yet - only hide when navigation starts
         }
       });
 
@@ -367,6 +365,28 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         }
       });
     }, 100);
+  };
+
+  // Show default Mapbox Directions route layers
+  const showDefaultDirectionsRoute = () => {
+    if (!map.current) return;
+    
+    const routeLayers = [
+      'directions-route-line',
+      'directions-route-line-alt',
+      'directions-route-line-casing',
+      'directions-hover-point',
+      'directions-waypoint-point',
+      'directions-waypoint-point-alt',
+      'directions-origin-point',
+      'directions-destination-point'
+    ];
+    
+    routeLayers.forEach(layerId => {
+      if (map.current!.getLayer(layerId)) {
+        map.current!.setLayoutProperty(layerId, 'visibility', 'visible');
+      }
+    });
   };
 
   const updateUserMarker = (location: [number, number]) => {
@@ -630,10 +650,17 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     currentStepIndex.current = 0;
     traveledPath.current = [userLocation];
     speak('Navigation started. Follow the directions.');
-    announceNextInstruction();
     
     // Hide default Mapbox Directions route
     hideDefaultDirectionsRoute();
+    
+    // Initialize the custom route visualization immediately
+    if (currentRoute.current) {
+      updateProgressVisualization(userLocation);
+    }
+    
+    // Announce first instruction
+    announceNextInstruction();
     
     // Immediately focus camera on user location with smooth animation
     if (map.current) {
@@ -641,16 +668,39 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         center: userLocation,
         zoom: 19,
         pitch: 65,
-        bearing: map.current.getBearing(), // Keep current bearing initially
+        bearing: map.current.getBearing(),
+        duration: 2000,
+        essential: true
+      });
+    }
+  };
+
+  const handleStopNavigation = () => {
+    isNavigating.current = false;
+    hasArrived.current = false;
+    currentStepIndex.current = 0;
+    lastInstruction.current = '';
+    traveledPath.current = [];
+    
+    // Remove custom route layers
+    removeProgressLayers();
+    
+    // Show default Mapbox route again
+    showDefaultDirectionsRoute();
+    
+    // Reset camera to campus overview
+    if (map.current) {
+      map.current.flyTo({
+        center: CAMPUS_CENTER,
+        zoom: 16,
+        pitch: 45,
+        bearing: -17.6,
         duration: 2000,
         essential: true
       });
     }
     
-    // Start showing progress visualization
-    if (currentRoute.current) {
-      updateProgressVisualization(userLocation);
-    }
+    speak('Navigation stopped.');
   };
 
   // Update progress visualization layers
@@ -745,13 +795,6 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         }, 'remaining-route-line');
       }
     }
-    
-    console.log('Progress visualization updated:', {
-      userLocation: userLoc,
-      closestIndex,
-      remainingRoutePoints: remainingRoute.length,
-      traveledPathPoints: traveledPath.current.length
-    });
   };
 
   // Remove progress layers
@@ -820,6 +863,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         userLocation={userLocation}
         onStartTrip={handleStartTrip}
         onStartNavigation={handleStartNavigation}
+        onStopNavigation={handleStopNavigation}
         isRouteReady={isRouteReady}
         isNavigating={isNavigating.current}
         voiceEnabled={voiceEnabled}
