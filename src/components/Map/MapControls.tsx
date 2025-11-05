@@ -28,9 +28,14 @@ export const MapControls: React.FC<MapControlsProps> = ({
   onToggleVoice,
   isSearchDrawerOpen = false,
 }) => {
+  // Hide completely on mobile when search drawer is open
+  if (isSearchDrawerOpen) {
+    return null;
+  }
+
   return (
     <div 
-      className={`absolute bottom-20 md:bottom-5 right-3 md:right-5 bg-card border rounded-lg p-2 md:p-3 shadow-lg space-y-2 ${isSearchDrawerOpen ? 'hidden md:flex md:flex-col' : 'flex flex-col'}`}
+      className="absolute bottom-20 md:bottom-5 right-3 md:right-5 bg-card border rounded-lg p-2 md:p-3 shadow-lg space-y-2 flex flex-col"
       style={{ zIndex: 9999 }}
     >
       {onToggleVoice && (
