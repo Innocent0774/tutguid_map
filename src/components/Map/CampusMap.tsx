@@ -148,6 +148,9 @@ export const CampusMap: React.FC<CampusMapProps> = ({
           const distanceKm = (route.distance / 1000).toFixed(1);
           const durationMin = Math.round(route.duration / 60);
           speak(`Route found. Distance: ${distanceKm} kilometers. Estimated time: ${durationMin} minutes.`);
+          
+          // Hide the default Mapbox Directions route layers
+          hideDefaultDirectionsRoute();
         }
       });
 
@@ -340,6 +343,31 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       navigator.geolocation.clearWatch(watchId.current);
       watchId.current = null;
     }
+  };
+
+  // Hide default Mapbox Directions route layers
+  const hideDefaultDirectionsRoute = () => {
+    if (!map.current) return;
+    
+    // Wait for layers to be added, then hide them
+    setTimeout(() => {
+      const routeLayers = [
+        'directions-route-line',
+        'directions-route-line-alt',
+        'directions-route-line-casing',
+        'directions-hover-point',
+        'directions-waypoint-point',
+        'directions-waypoint-point-alt',
+        'directions-origin-point',
+        'directions-destination-point'
+      ];
+      
+      routeLayers.forEach(layerId => {
+        if (map.current!.getLayer(layerId)) {
+          map.current!.setLayoutProperty(layerId, 'visibility', 'none');
+        }
+      });
+    }, 100);
   };
 
   const updateUserMarker = (location: [number, number]) => {
@@ -605,8 +633,20 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     speak('Navigation started. Follow the directions.');
     announceNextInstruction();
     
-    // Immediately focus camera on user location
-    updateCameraToFollowUser(userLocation);
+    // Hide default Mapbox Directions route
+    hideDefaultDirectionsRoute();
+    
+    // Immediately focus camera on user location with smooth animation
+    if (map.current) {
+      map.current.flyTo({
+        center: userLocation,
+        zoom: 19,
+        pitch: 65,
+        bearing: map.current.getBearing(), // Keep current bearing initially
+        duration: 2000,
+        essential: true
+      });
+    }
     
     // Start showing progress visualization
     if (currentRoute.current) {
@@ -633,29 +673,24 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     });
 
     // Create remaining route starting from user's current location
-    const remainingRoute = [userLoc, ...routeCoordinates.slice(closestIndex)];
+    const remainingRoute = [userLoc, ...routeCoordinates.slice(closestIndex + 1)];
 
-    // Update or create remaining route layer
+    // Update or create remaining route layer (blue line from user to destination)
+    const remainingRouteData = {
+      type: 'Feature' as const,
+      properties: {},
+      geometry: {
+        type: 'LineString' as const,
+        coordinates: remainingRoute
+      }
+    };
+
     if (map.current.getSource('remaining-route')) {
-      (map.current.getSource('remaining-route') as mapboxgl.GeoJSONSource).setData({
-        type: 'Feature',
-        properties: {},
-        geometry: {
-          type: 'LineString',
-          coordinates: remainingRoute
-        }
-      });
+      (map.current.getSource('remaining-route') as mapboxgl.GeoJSONSource).setData(remainingRouteData);
     } else {
       map.current.addSource('remaining-route', {
         type: 'geojson',
-        data: {
-          type: 'Feature',
-          properties: {},
-          geometry: {
-            type: 'LineString',
-            coordinates: remainingRoute
-          }
-        }
+        data: remainingRouteData
       });
 
       map.current.addLayer({
@@ -674,28 +709,23 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       });
     }
 
-    // Update traveled path (only if we have more than one point)
+    // Update traveled path (green line showing where user has been)
     if (traveledPath.current.length > 1) {
+      const traveledRouteData = {
+        type: 'Feature' as const,
+        properties: {},
+        geometry: {
+          type: 'LineString' as const,
+          coordinates: traveledPath.current
+        }
+      };
+
       if (map.current.getSource('traveled-route')) {
-        (map.current.getSource('traveled-route') as mapboxgl.GeoJSONSource).setData({
-          type: 'Feature',
-          properties: {},
-          geometry: {
-            type: 'LineString',
-            coordinates: traveledPath.current
-          }
-        });
+        (map.current.getSource('traveled-route') as mapboxgl.GeoJSONSource).setData(traveledRouteData);
       } else {
         map.current.addSource('traveled-route', {
           type: 'geojson',
-          data: {
-            type: 'Feature',
-            properties: {},
-            geometry: {
-              type: 'LineString',
-              coordinates: traveledPath.current
-            }
-          }
+          data: traveledRouteData
         });
 
         map.current.addLayer({
