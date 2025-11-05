@@ -149,8 +149,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
           const durationMin = Math.round(route.duration / 60);
           speak(`Route found. Distance: ${distanceKm} kilometers. Estimated time: ${durationMin} minutes.`);
           
-          // Hide the default Mapbox Directions route layers
-          hideDefaultDirectionsRoute();
+          // Don't hide the route yet - only hide when navigation starts
         }
       });
 
@@ -693,6 +692,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         data: remainingRouteData
       });
 
+      // Add the layer on top of everything
       map.current.addLayer({
         id: 'remaining-route-line',
         type: 'line',
@@ -728,6 +728,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
           data: traveledRouteData
         });
 
+        // Add the layer below the remaining route
         map.current.addLayer({
           id: 'traveled-route-line',
           type: 'line',
@@ -741,9 +742,16 @@ export const CampusMap: React.FC<CampusMapProps> = ({
             'line-width': 8,
             'line-opacity': 0.7
           }
-        });
+        }, 'remaining-route-line');
       }
     }
+    
+    console.log('Progress visualization updated:', {
+      userLocation: userLoc,
+      closestIndex,
+      remainingRoutePoints: remainingRoute.length,
+      traveledPathPoints: traveledPath.current.length
+    });
   };
 
   // Remove progress layers
