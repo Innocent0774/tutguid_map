@@ -646,33 +646,39 @@ export const CampusMap: React.FC<CampusMapProps> = ({
   const handleStartNavigation = () => {
     if (!isRouteReady || !userLocation) return;
     
+    // Set navigation state FIRST
     isNavigating.current = true;
     currentStepIndex.current = 0;
     traveledPath.current = [userLocation];
+    
     speak('Navigation started. Follow the directions.');
     
-    // Hide default Mapbox Directions route
+    // Hide default Mapbox Directions route immediately
     hideDefaultDirectionsRoute();
     
-    // Initialize the custom route visualization immediately
-    if (currentRoute.current) {
-      updateProgressVisualization(userLocation);
-    }
+    // Force immediate visualization update
+    setTimeout(() => {
+      if (currentRoute.current && map.current) {
+        updateProgressVisualization(userLocation);
+      }
+    }, 150);
     
-    // Announce first instruction
-    announceNextInstruction();
-    
-    // Immediately focus camera on user location with smooth animation
-    if (map.current) {
+    // Focus camera on user location immediately
+    if (map.current && userLocation) {
       map.current.flyTo({
         center: userLocation,
         zoom: 19,
         pitch: 65,
         bearing: map.current.getBearing(),
-        duration: 2000,
+        duration: 1500,
         essential: true
       });
     }
+    
+    // Announce first instruction after a short delay
+    setTimeout(() => {
+      announceNextInstruction();
+    }, 500);
   };
 
   const handleStopNavigation = () => {
