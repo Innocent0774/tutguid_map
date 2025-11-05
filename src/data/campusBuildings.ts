@@ -221,7 +221,7 @@ export const searchBuildings = (query: string) => {
 };
 
 // Campus center coordinates for map initialization
-export const CAMPUS_CENTER: [number, number] = [28.097918, -25.541215];
+export const CAMPUS_CENTER: [number, number] = [28.095300, -25.541500];
 export const CAMPUS_BOUNDS = {
   north: -25.5392,
   south: -25.5432,
