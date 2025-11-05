@@ -180,48 +180,54 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       }, 500);
 
 
-      // Add 3D buildings layer when style loads
+      // Add 3D buildings layer when style loads (only if composite source exists)
       map.current.on('style.load', () => {
-        const layers = map.current!.getStyle().layers;
-        const labelLayerId = layers.find(
-          (layer) => layer.type === 'symbol' && layer.layout?.['text-field']
-        )?.id;
+        if (!map.current) return;
+        
+        // Check if the style has a composite source (default Mapbox styles have this)
+        const sources = map.current.getStyle().sources;
+        if (sources['composite']) {
+          const layers = map.current.getStyle().layers;
+          const labelLayerId = layers.find(
+            (layer) => layer.type === 'symbol' && layer.layout?.['text-field']
+          )?.id;
 
-        // Add 3D buildings layer
-        if (!map.current!.getLayer('add-3d-buildings')) {
-          map.current!.addLayer(
-            {
-              id: 'add-3d-buildings',
-              source: 'composite',
-              'source-layer': 'building',
-              filter: ['==', 'extrude', 'true'],
-              type: 'fill-extrusion',
-              minzoom: 15,
-              paint: {
-                'fill-extrusion-color': '#aaa',
-                'fill-extrusion-height': [
-                  'interpolate',
-                  ['linear'],
-                  ['zoom'],
-                  15,
-                  0,
-                  15.05,
-                  ['get', 'height']
-                ],
-                'fill-extrusion-base': [
-                  'interpolate',
-                  ['linear'],
-                  ['zoom'],
-                  15,
-                  0,
-                  15.05,
-                  ['get', 'min_height']
-                ],
-                'fill-extrusion-opacity': 0.6
-              }
-            },
-            labelLayerId
-          );
+          // Add 3D buildings layer
+          if (!map.current.getLayer('add-3d-buildings')) {
+            map.current.addLayer(
+              {
+                id: 'add-3d-buildings',
+                source: 'composite',
+                'source-layer': 'building',
+                filter: ['==', 'extrude', 'true'],
+                type: 'fill-extrusion',
+                minzoom: 15,
+                paint: {
+                  'fill-extrusion-color': '#aaa',
+                  'fill-extrusion-height': [
+                    'interpolate',
+                    ['linear'],
+                    ['zoom'],
+                    15,
+                    0,
+                    15.05,
+                    ['get', 'height']
+                  ],
+                  'fill-extrusion-base': [
+                    'interpolate',
+                    ['linear'],
+                    ['zoom'],
+                    15,
+                    0,
+                    15.05,
+                    ['get', 'min_height']
+                  ],
+                  'fill-extrusion-opacity': 0.6
+                }
+              },
+              labelLayerId
+            );
+          }
         }
       });
 
@@ -712,6 +718,13 @@ export const CampusMap: React.FC<CampusMapProps> = ({
   // Update progress visualization layers
   const updateProgressVisualization = (userLoc: [number, number]) => {
     if (!map.current || !currentRoute.current) return;
+    
+    // Make sure map is loaded before trying to add layers
+    if (!map.current.isStyleLoaded()) {
+      console.log('Map style not loaded yet, waiting...');
+      setTimeout(() => updateProgressVisualization(userLoc), 100);
+      return;
+    }
 
     const routeCoordinates = currentRoute.current.geometry.coordinates;
     
@@ -740,29 +753,33 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       }
     };
 
-    if (map.current.getSource('remaining-route')) {
-      (map.current.getSource('remaining-route') as mapboxgl.GeoJSONSource).setData(remainingRouteData);
-    } else {
-      map.current.addSource('remaining-route', {
-        type: 'geojson',
-        data: remainingRouteData
-      });
+    try {
+      if (map.current.getSource('remaining-route')) {
+        (map.current.getSource('remaining-route') as mapboxgl.GeoJSONSource).setData(remainingRouteData);
+      } else {
+        map.current.addSource('remaining-route', {
+          type: 'geojson',
+          data: remainingRouteData
+        });
 
-      // Add the layer on top of everything
-      map.current.addLayer({
-        id: 'remaining-route-line',
-        type: 'line',
-        source: 'remaining-route',
-        layout: {
-          'line-join': 'round',
-          'line-cap': 'round'
-        },
-        paint: {
-          'line-color': '#4285F4',
-          'line-width': 8,
-          'line-opacity': 0.9
-        }
-      });
+        // Add the layer on top of everything
+        map.current.addLayer({
+          id: 'remaining-route-line',
+          type: 'line',
+          source: 'remaining-route',
+          layout: {
+            'line-join': 'round',
+            'line-cap': 'round'
+          },
+          paint: {
+            'line-color': '#4285F4',
+            'line-width': 8,
+            'line-opacity': 0.9
+          }
+        });
+      }
+    } catch (error) {
+      console.error('Error adding remaining route layer:', error);
     }
 
     // Update traveled path (green line showing where user has been)
@@ -776,29 +793,33 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         }
       };
 
-      if (map.current.getSource('traveled-route')) {
-        (map.current.getSource('traveled-route') as mapboxgl.GeoJSONSource).setData(traveledRouteData);
-      } else {
-        map.current.addSource('traveled-route', {
-          type: 'geojson',
-          data: traveledRouteData
-        });
+      try {
+        if (map.current.getSource('traveled-route')) {
+          (map.current.getSource('traveled-route') as mapboxgl.GeoJSONSource).setData(traveledRouteData);
+        } else {
+          map.current.addSource('traveled-route', {
+            type: 'geojson',
+            data: traveledRouteData
+          });
 
-        // Add the layer below the remaining route
-        map.current.addLayer({
-          id: 'traveled-route-line',
-          type: 'line',
-          source: 'traveled-route',
-          layout: {
-            'line-join': 'round',
-            'line-cap': 'round'
-          },
-          paint: {
-            'line-color': '#34A853',
-            'line-width': 8,
-            'line-opacity': 0.7
-          }
-        }, 'remaining-route-line');
+          // Add the layer below the remaining route
+          map.current.addLayer({
+            id: 'traveled-route-line',
+            type: 'line',
+            source: 'traveled-route',
+            layout: {
+              'line-join': 'round',
+              'line-cap': 'round'
+            },
+            paint: {
+              'line-color': '#34A853',
+              'line-width': 8,
+              'line-opacity': 0.7
+            }
+          }, 'remaining-route-line');
+        }
+      } catch (error) {
+        console.error('Error adding traveled route layer:', error);
       }
     }
   };
