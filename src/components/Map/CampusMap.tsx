@@ -104,13 +104,8 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         }
       });
 
-      // Start continuous location tracking and auto-trigger geolocate
+      // Start continuous location tracking
       startLocationTracking();
-      
-      // Auto-trigger geolocation on load
-      setTimeout(() => {
-        geolocateControl.trigger();
-      }, 1000);
 
       // Add Mapbox Directions control with South Africa-only constraints
       const directions = new MapboxDirections({
