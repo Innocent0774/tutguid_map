@@ -137,6 +137,13 @@ export const CampusMap: React.FC<CampusMapProps> = ({
           currentStepIndex.current = 0;
           hasArrived.current = false;
           setIsRouteReady(true);
+
+          // Hide default plugin layers immediately so our custom styling is visible
+          hideDefaultDirectionsRoute();
+
+          // Draw initial custom route (use user's location if available)
+          const initialLoc: [number, number] = userLocation || e.route[0].geometry.coordinates[0];
+          updateProgressVisualization(initialLoc);
           
           // Announce route summary
           const route = e.route[0];
@@ -749,30 +756,61 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     };
 
     try {
-      if (map.current.getSource('remaining-route')) {
-        (map.current.getSource('remaining-route') as mapboxgl.GeoJSONSource).setData(remainingRouteData);
-      } else {
-        map.current.addSource('remaining-route', {
-          type: 'geojson',
-          data: remainingRouteData
-        });
+        if (map.current.getSource('remaining-route')) {
+          (map.current.getSource('remaining-route') as mapboxgl.GeoJSONSource).setData(remainingRouteData);
+        } else {
+          map.current.addSource('remaining-route', {
+            type: 'geojson',
+            data: remainingRouteData
+          });
 
-        // Add the layer on top of everything
-        map.current.addLayer({
-          id: 'remaining-route-line',
-          type: 'line',
-          source: 'remaining-route',
-          layout: {
-            'line-join': 'round',
-            'line-cap': 'round'
-          },
-          paint: {
-            'line-color': '#4285F4',
-            'line-width': 8,
-            'line-opacity': 0.9
-          }
-        });
-      }
+          // Casing (halo) for better contrast
+          map.current.addLayer({
+            id: 'remaining-route-casing',
+            type: 'line',
+            source: 'remaining-route',
+            layout: {
+              'line-join': 'round',
+              'line-cap': 'round'
+            },
+            paint: {
+              'line-color': '#ffffff',
+              'line-width': [
+                'interpolate', ['linear'], ['zoom'],
+                12, 8,
+                16, 12,
+                20, 18
+              ],
+              'line-opacity': 0.9
+            }
+          });
+
+          // Primary remaining route line
+          map.current.addLayer({
+            id: 'remaining-route-line',
+            type: 'line',
+            source: 'remaining-route',
+            layout: {
+              'line-join': 'round',
+              'line-cap': 'round'
+            },
+            paint: {
+              'line-color': '#2563EB',
+              'line-width': [
+                'interpolate', ['linear'], ['zoom'],
+                12, 6,
+                16, 10,
+                20, 14
+              ],
+              'line-opacity': 1,
+              'line-blur': 0.2
+            }
+          });
+
+          // Ensure our layers sit on top
+          try { map.current.moveLayer('remaining-route-casing'); } catch {}
+          try { map.current.moveLayer('remaining-route-line'); } catch {}
+        }
     } catch (error) {
       console.error('Error adding remaining route layer:', error);
     }
@@ -797,7 +835,28 @@ export const CampusMap: React.FC<CampusMapProps> = ({
             data: traveledRouteData
           });
 
-          // Add the layer below the remaining route
+          // Casing (halo) for traveled path
+          map.current.addLayer({
+            id: 'traveled-route-casing',
+            type: 'line',
+            source: 'traveled-route',
+            layout: {
+              'line-join': 'round',
+              'line-cap': 'round'
+            },
+            paint: {
+              'line-color': '#ffffff',
+              'line-width': [
+                'interpolate', ['linear'], ['zoom'],
+                12, 7,
+                16, 10,
+                20, 14
+              ],
+              'line-opacity': 0.85
+            }
+          }, 'remaining-route-line');
+
+          // Traveled path line (below remaining route but above its casing)
           map.current.addLayer({
             id: 'traveled-route-line',
             type: 'line',
@@ -808,8 +867,14 @@ export const CampusMap: React.FC<CampusMapProps> = ({
             },
             paint: {
               'line-color': '#34A853',
-              'line-width': 8,
-              'line-opacity': 0.7
+              'line-width': [
+                'interpolate', ['linear'], ['zoom'],
+                12, 5,
+                16, 8,
+                20, 12
+              ],
+              'line-opacity': 0.9,
+              'line-blur': 0.2
             }
           }, 'remaining-route-line');
         }
@@ -826,11 +891,17 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     if (map.current.getLayer('remaining-route-line')) {
       map.current.removeLayer('remaining-route-line');
     }
+    if (map.current.getLayer('remaining-route-casing')) {
+      map.current.removeLayer('remaining-route-casing');
+    }
     if (map.current.getSource('remaining-route')) {
       map.current.removeSource('remaining-route');
     }
     if (map.current.getLayer('traveled-route-line')) {
       map.current.removeLayer('traveled-route-line');
+    }
+    if (map.current.getLayer('traveled-route-casing')) {
+      map.current.removeLayer('traveled-route-casing');
     }
     if (map.current.getSource('traveled-route')) {
       map.current.removeSource('traveled-route');
