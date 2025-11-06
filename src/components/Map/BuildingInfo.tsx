@@ -41,7 +41,7 @@ export const BuildingInfo: React.FC<BuildingInfoProps> = ({
     : '';
 
   return (
-    <div className="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl p-6 max-h-[70vh] overflow-y-auto z-50 animate-slide-up">
+    <div className="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl p-6 max-h-[70vh] overflow-y-auto z-50 animate-slide-up mb-8">
       <button
         onClick={onClose}
         className="absolute top-4 right-4 p-2 hover:bg-gray-100 rounded-full transition-colors"

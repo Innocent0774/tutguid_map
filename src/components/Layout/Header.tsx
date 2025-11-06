@@ -3,7 +3,7 @@ import { MapPin, Navigation } from 'lucide-react';
 
 export const Header: React.FC = () => {
   return (
-    <header className="bg-card border-b shadow-md pt-safe sticky top-0 z-30 backdrop-blur-sm bg-card/95">
+    <header className="bg-card border-b shadow-md pt-safe sticky top-0 z-30 backdrop-blur-sm bg-card/95 mt-8">
       <div className="px-3 md:px-4 py-2 md:py-3">
         <div className="flex items-center">
           <div className="w-8 h-8 md:w-10 md:h-10 bg-primary rounded-lg flex items-center justify-center mr-2 md:mr-3 shrink-0 bg-black">
