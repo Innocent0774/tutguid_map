@@ -49,18 +49,18 @@ export const BuildingFilter: React.FC<BuildingFilterProps> = ({
           variant={selectedType === type ? "default" : "outline"}
           size="sm"
           onClick={() => onTypeChange(type)}
-          className={`flex items-center gap-2 ${
+          className={`flex items-center gap-1.5 transition-all duration-200 shadow-sm hover:shadow-md ${
             selectedType === type 
-              ? getTypeColor(type)
-              : 'hover:bg-muted/50'
+              ? `${getTypeColor(type)} scale-105`
+              : 'hover:bg-muted/50 hover:scale-105'
           }`}
         >
-          <span>{icon}</span>
-          <span className="hidden sm:inline">{label}</span>
-          <span className="sm:hidden">{label.split(' ')[0]}</span>
+          <span className="text-base">{icon}</span>
+          <span className="hidden sm:inline font-medium">{label}</span>
+          <span className="sm:hidden font-medium">{label.split(' ')[0]}</span>
           <Badge 
             variant="secondary" 
-            className={`ml-1 text-xs ${
+            className={`ml-0.5 text-xs font-semibold ${
               selectedType === type 
                 ? 'bg-white/20 text-current border-white/20' 
                 : ''
