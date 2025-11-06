@@ -15,6 +15,7 @@ interface MapControlsProps {
   voiceEnabled?: boolean;
   onToggleVoice?: () => void;
   isSearchDrawerOpen?: boolean;
+  isBuildingInfoOpen?: boolean;
 }
 
 export const MapControls: React.FC<MapControlsProps> = ({
@@ -29,9 +30,10 @@ export const MapControls: React.FC<MapControlsProps> = ({
   voiceEnabled = false,
   onToggleVoice,
   isSearchDrawerOpen = false,
+  isBuildingInfoOpen = false,
 }) => {
-  // Hide completely on mobile when search drawer is open
-  if (isSearchDrawerOpen) {
+  // Hide completely on mobile when search drawer is open OR when building info is open
+  if (isSearchDrawerOpen || isBuildingInfoOpen) {
     return null;
   }
 
