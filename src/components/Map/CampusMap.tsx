@@ -3,7 +3,7 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import MapboxDirections from '@mapbox/mapbox-gl-directions/dist/mapbox-gl-directions';
 import '@mapbox/mapbox-gl-directions/dist/mapbox-gl-directions.css';
-import { campusBuildings, CAMPUS_CENTER, type Building } from '@/data/campusBuildings';
+import { getFilteredBuildings, CAMPUS_CENTER, type Building } from '@/data/campusBuildings';
 import { BuildingInfo } from './BuildingInfo';
 import { MapControls } from './MapControls';
 import { LocationMarker } from './LocationMarker';
@@ -45,16 +45,22 @@ export const CampusMap: React.FC<CampusMapProps> = ({
   const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
   const [hasDestination, setHasDestination] = useState(false);
   const [isRouteReady, setIsRouteReady] = useState(false);
+  const [buildings, setBuildings] = useState<Building[]>([]);
   const { speak, toggle: toggleVoice, isEnabled: voiceEnabled } = useTextToSpeech();
 
-  // Filter buildings based on type and search query
-  const filteredBuildings = campusBuildings.filter(building => {
-    const matchesType = selectedBuildingType === 'all' || building.type === selectedBuildingType;
-    const matchesSearch = !searchQuery || 
-      building.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      building.description.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesType && matchesSearch;
-  });
+  // Fetch filtered buildings when props change
+  useEffect(() => {
+    const fetchBuildings = async () => {
+      try {
+        const filtered = await getFilteredBuildings(selectedBuildingType, searchQuery);
+        setBuildings(filtered);
+      } catch (error) {
+        console.error('Error fetching buildings:', error);
+        setBuildings([]); // fallback to empty array
+      }
+    };
+    fetchBuildings();
+  }, [selectedBuildingType, searchQuery]);
 
   // Initialize map when token is provided
   useEffect(() => {
@@ -235,7 +241,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     };
   }, [mapboxToken]);
 
-  // Update markers when filtered buildings change
+  // Update markers when buildings change
   useEffect(() => {
     if (!map.current) return;
 
@@ -246,8 +252,8 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     // Only show markers when there's a search query
     if (!searchQuery) return;
 
-    // Add markers for filtered buildings
-    filteredBuildings.forEach(building => {
+    // Add markers for buildings
+    buildings.forEach(building => {
       const markerElement = document.createElement('div');
       markerElement.className = `building-marker building-marker-${building.type}`;
       markerElement.innerHTML = `
@@ -265,10 +271,10 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       markerElement.addEventListener('click', () => {
         setSelectedBuilding(building);
         onBuildingSelect?.(building);
-        
+
         // Announce building selection
         speak(`Selected ${building.name}. ${building.description}`);
-        
+
         // Fly to building
         map.current?.flyTo({
           center: building.coordinates,
@@ -280,7 +286,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
 
       markers.current.push(marker);
     });
-  }, [filteredBuildings, onBuildingSelect]);
+  }, [buildings, onBuildingSelect]);
 
   // Start continuous location tracking
   const startLocationTracking = () => {

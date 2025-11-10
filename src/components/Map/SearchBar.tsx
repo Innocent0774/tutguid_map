@@ -33,14 +33,20 @@ export const SearchBar: React.FC<SearchBarProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleSearch = (searchQuery: string) => {
+  const handleSearch = async (searchQuery: string) => {
     setQuery(searchQuery);
     onSearchChange(searchQuery);
-    
+
     if (searchQuery.trim()) {
-      const searchResults = searchBuildings(searchQuery);
-      setResults(searchResults);
-      setShowResults(true);
+      try {
+        const searchResults = await searchBuildings(searchQuery);
+        setResults(searchResults);
+        setShowResults(true);
+      } catch (error) {
+        console.error('Error searching buildings:', error);
+        setResults([]);
+        setShowResults(false);
+      }
     } else {
       setResults([]);
       setShowResults(false);

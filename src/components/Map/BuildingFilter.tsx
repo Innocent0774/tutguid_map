@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Building, getBuildingsByType } from '@/data/campusBuildings';
+import { Building, getBuildingCountByType } from '@/data/campusBuildings';
 
 interface BuildingFilterProps {
   selectedType: Building['type'] | 'all';
@@ -14,6 +14,8 @@ export const BuildingFilter: React.FC<BuildingFilterProps> = ({
   onTypeChange,
   className = ""
 }) => {
+  const [buildingCounts, setBuildingCounts] = useState<Record<string, number>>({});
+
   const buildingTypes: Array<{type: Building['type'] | 'all', label: string, icon: string}> = [
     { type: 'all', label: 'All Buildings', icon: '🏫' },
     { type: 'academic', label: 'Academic', icon: '🏛️' },
@@ -22,6 +24,22 @@ export const BuildingFilter: React.FC<BuildingFilterProps> = ({
     { type: 'sports', label: 'Sports', icon: '⚽' },
     { type: 'library', label: 'Libraries', icon: '📚' }
   ];
+
+  useEffect(() => {
+    const fetchCounts = async () => {
+      const counts: Record<string, number> = {};
+      for (const { type } of buildingTypes) {
+        try {
+          counts[type] = await getBuildingCountByType(type);
+        } catch (error) {
+          console.error(`Error fetching count for ${type}:`, error);
+          counts[type] = 0; // fallback
+        }
+      }
+      setBuildingCounts(counts);
+    };
+    fetchCounts();
+  }, []);
 
   const getTypeColor = (type: Building['type'] | 'all') => {
     if (type === 'all') return 'bg-primary text-primary-foreground';
@@ -37,8 +55,7 @@ export const BuildingFilter: React.FC<BuildingFilterProps> = ({
   };
 
   const getBuildingCount = (type: Building['type'] | 'all') => {
-    if (type === 'all') return 12; // Total number of buildings
-    return getBuildingsByType(type).length;
+    return buildingCounts[type] || 0;
   };
 
   return (

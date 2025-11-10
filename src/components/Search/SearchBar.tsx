@@ -66,16 +66,16 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   const handleSearch = async (searchQuery: string) => {
     setQuery(searchQuery);
     onSearchChange(searchQuery);
-    
+
     if (searchQuery.trim()) {
       // Search local campus buildings
-      const buildingResults = searchBuildings(searchQuery);
+      const buildingResults = await searchBuildings(searchQuery);
       setResults(buildingResults);
-      
+
       // Search broader locations via Mapbox
       const locationResults = await searchMapboxLocations(searchQuery);
       setGeocodeResults(locationResults);
-      
+
       setShowResults(true);
     } else {
       setResults([]);
