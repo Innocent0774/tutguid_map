@@ -17,7 +17,6 @@ const CampusMapPage: React.FC = () => {
 
   const handleBuildingSelect = (building: Building | null) => {
     setSelectedBuilding(building);
-    setIsSearchDrawerOpen(false);
   };
 
   const handleSearchChange = (query: string) => {
