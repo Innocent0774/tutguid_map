@@ -92,22 +92,10 @@ export const CampusMap: React.FC<CampusMapProps> = ({
 
       map.current.addControl(geolocateControl, 'top-right');
 
-      // Listen for user location updates
-      geolocateControl.on('geolocate', (e: any) => {
-        const location: [number, number] = [e.coords.longitude, e.coords.latitude];
-        setUserLocation(location);
-        
-        // Auto-set origin to user location if not already set
-        if (directionsControl.current && !originSet.current) {
-          directionsControl.current.setOrigin(location);
-          originSet.current = true;
-        }
-      });
-
-      // Start continuous location tracking and auto-trigger geolocate
+      // Start continuous location tracking
       startLocationTracking();
       
-      // Auto-trigger geolocation on load
+      // Also trigger geolocate control for the blue dot on map
       setTimeout(() => {
         geolocateControl.trigger();
       }, 1000);
@@ -142,6 +130,8 @@ export const CampusMap: React.FC<CampusMapProps> = ({
           currentStepIndex.current = 0;
           hasArrived.current = false;
           setIsRouteReady(true);
+          
+          console.log('Route received:', currentRoute.current);
           
           // Announce route summary
           const route = e.route[0];
@@ -179,49 +169,54 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         trafficBtn?.remove();
       }, 500);
 
-
-      // Add 3D buildings layer when style loads
+      // Add 3D buildings layer when style loads (only if composite source exists)
       map.current.on('style.load', () => {
-        const layers = map.current!.getStyle().layers;
-        const labelLayerId = layers.find(
-          (layer) => layer.type === 'symbol' && layer.layout?.['text-field']
-        )?.id;
+        if (!map.current) return;
+        
+        // Check if the style has a composite source (default Mapbox styles have this)
+        const sources = map.current.getStyle().sources;
+        if (sources['composite']) {
+          const layers = map.current.getStyle().layers;
+          const labelLayerId = layers.find(
+            (layer) => layer.type === 'symbol' && layer.layout?.['text-field']
+          )?.id;
 
-        // Add 3D buildings layer
-        if (!map.current!.getLayer('add-3d-buildings')) {
-          map.current!.addLayer(
-            {
-              id: 'add-3d-buildings',
-              source: 'composite',
-              'source-layer': 'building',
-              filter: ['==', 'extrude', 'true'],
-              type: 'fill-extrusion',
-              minzoom: 15,
-              paint: {
-                'fill-extrusion-color': '#aaa',
-                'fill-extrusion-height': [
-                  'interpolate',
-                  ['linear'],
-                  ['zoom'],
-                  15,
-                  0,
-                  15.05,
-                  ['get', 'height']
-                ],
-                'fill-extrusion-base': [
-                  'interpolate',
-                  ['linear'],
-                  ['zoom'],
-                  15,
-                  0,
-                  15.05,
-                  ['get', 'min_height']
-                ],
-                'fill-extrusion-opacity': 0.6
-              }
-            },
-            labelLayerId
-          );
+          // Add 3D buildings layer
+          if (!map.current.getLayer('add-3d-buildings')) {
+            map.current.addLayer(
+              {
+                id: 'add-3d-buildings',
+                source: 'composite',
+                'source-layer': 'building',
+                filter: ['==', 'extrude', 'true'],
+                type: 'fill-extrusion',
+                minzoom: 15,
+                paint: {
+                  'fill-extrusion-color': '#aaa',
+                  'fill-extrusion-height': [
+                    'interpolate',
+                    ['linear'],
+                    ['zoom'],
+                    15,
+                    0,
+                    15.05,
+                    ['get', 'height']
+                  ],
+                  'fill-extrusion-base': [
+                    'interpolate',
+                    ['linear'],
+                    ['zoom'],
+                    15,
+                    0,
+                    15.05,
+                    ['get', 'min_height']
+                  ],
+                  'fill-extrusion-opacity': 0.6
+                }
+              },
+              labelLayerId
+            );
+          }
         }
       });
 
@@ -342,24 +337,19 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     }
   };
 
-  // Hide default Mapbox Directions route layers
+  // Hide default Mapbox Directions route layers (but keep A and B markers)
   const hideDefaultDirectionsRoute = () => {
     if (!map.current) return;
     
-    // Wait for layers to be added, then hide them
+    // Wait for layers to be added, then hide only the route lines
     setTimeout(() => {
-      const routeLayers = [
+      const routeLineLayers = [
         'directions-route-line',
         'directions-route-line-alt',
         'directions-route-line-casing',
-        'directions-hover-point',
-        'directions-waypoint-point',
-        'directions-waypoint-point-alt',
-        'directions-origin-point',
-        'directions-destination-point'
       ];
       
-      routeLayers.forEach(layerId => {
+      routeLineLayers.forEach(layerId => {
         if (map.current!.getLayer(layerId)) {
           map.current!.setLayoutProperty(layerId, 'visibility', 'none');
         }
@@ -367,22 +357,17 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     }, 100);
   };
 
-  // Show default Mapbox Directions route layers
+  // Show default Mapbox Directions route layers (but keep A and B markers)
   const showDefaultDirectionsRoute = () => {
     if (!map.current) return;
     
-    const routeLayers = [
+    const routeLineLayers = [
       'directions-route-line',
       'directions-route-line-alt',
       'directions-route-line-casing',
-      'directions-hover-point',
-      'directions-waypoint-point',
-      'directions-waypoint-point-alt',
-      'directions-origin-point',
-      'directions-destination-point'
     ];
     
-    routeLayers.forEach(layerId => {
+    routeLineLayers.forEach(layerId => {
       if (map.current!.getLayer(layerId)) {
         map.current!.setLayoutProperty(layerId, 'visibility', 'visible');
       }
@@ -644,7 +629,26 @@ export const CampusMap: React.FC<CampusMapProps> = ({
   };
   
   const handleStartNavigation = () => {
-    if (!isRouteReady || !userLocation) return;
+    if (!isRouteReady) {
+      console.error('Route not ready');
+      speak('Please wait for route to be calculated.');
+      return;
+    }
+    
+    if (!userLocation) {
+      console.error('User location not available');
+      speak('Waiting for your location. Please enable location services.');
+      return;
+    }
+    
+    if (!currentRoute.current) {
+      console.error('No route available');
+      speak('No route found. Please try again.');
+      return;
+    }
+    
+    console.log('Starting navigation with user location:', userLocation);
+    console.log('Current route:', currentRoute.current);
     
     // Set navigation state FIRST
     isNavigating.current = true;
@@ -659,12 +663,14 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     // Force immediate visualization update
     setTimeout(() => {
       if (currentRoute.current && map.current) {
+        console.log('Calling updateProgressVisualization...');
         updateProgressVisualization(userLocation);
       }
     }, 150);
     
     // Focus camera on user location immediately
     if (map.current && userLocation) {
+      console.log('Flying camera to user location:', userLocation);
       map.current.flyTo({
         center: userLocation,
         zoom: 19,
@@ -709,15 +715,100 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     speak('Navigation stopped.');
   };
 
+  // Decode polyline string to coordinates
+  const decodePolyline = (encoded: string): [number, number][] => {
+    const coordinates: [number, number][] = [];
+    let index = 0;
+    let lat = 0;
+    let lng = 0;
+
+    while (index < encoded.length) {
+      let b;
+      let shift = 0;
+      let result = 0;
+      do {
+        b = encoded.charCodeAt(index++) - 63;
+        result |= (b & 0x1f) << shift;
+        shift += 5;
+      } while (b >= 0x20);
+      const dlat = ((result & 1) !== 0 ? ~(result >> 1) : (result >> 1));
+      lat += dlat;
+
+      shift = 0;
+      result = 0;
+      do {
+        b = encoded.charCodeAt(index++) - 63;
+        result |= (b & 0x1f) << shift;
+        shift += 5;
+      } while (b >= 0x20);
+      const dlng = ((result & 1) !== 0 ? ~(result >> 1) : (result >> 1));
+      lng += dlng;
+
+      coordinates.push([lng / 1e5, lat / 1e5]);
+    }
+
+    return coordinates;
+  };
+
   // Update progress visualization layers
   const updateProgressVisualization = (userLoc: [number, number]) => {
-    if (!map.current || !currentRoute.current) {
-      console.log('Cannot update visualization - missing map or route');
+    console.log('=== START updateProgressVisualization ===');
+    
+    if (!map.current) {
+      console.error('Map not available');
+      return;
+    }
+    
+    if (!currentRoute.current) {
+      console.error('Current route not available');
+      return;
+    }
+    
+    // Make sure map is loaded before trying to add layers
+    if (!map.current.isStyleLoaded()) {
+      console.log('Map style not loaded yet, waiting...');
+      setTimeout(() => updateProgressVisualization(userLoc), 100);
       return;
     }
 
-    const routeCoordinates = currentRoute.current.geometry.coordinates;
-    console.log('Updating visualization with route points:', routeCoordinates.length);
+    // Get coordinates from the route
+    const route = currentRoute.current;
+    let routeCoordinates: [number, number][] | undefined;
+
+    // Check if geometry is an encoded polyline string or coordinates array
+    if (route.geometry) {
+      if (typeof route.geometry === 'string') {
+        console.log('✅ Found encoded polyline, decoding...');
+        routeCoordinates = decodePolyline(route.geometry);
+      } else if (route.geometry.coordinates) {
+        routeCoordinates = route.geometry.coordinates;
+        console.log('✅ Found coordinates in route.geometry.coordinates');
+      }
+    } else if (route.coordinates) {
+      routeCoordinates = route.coordinates;
+      console.log('✅ Found coordinates in route.coordinates');
+    } else if (route.legs && route.legs[0]) {
+      // Try to get from legs
+      const leg = route.legs[0];
+      if (leg.geometry) {
+        if (typeof leg.geometry === 'string') {
+          console.log('✅ Found encoded polyline in legs, decoding...');
+          routeCoordinates = decodePolyline(leg.geometry);
+        } else if (leg.geometry.coordinates) {
+          routeCoordinates = leg.geometry.coordinates;
+          console.log('✅ Found coordinates in route.legs[0].geometry.coordinates');
+        }
+      }
+    }
+
+    if (!routeCoordinates || !Array.isArray(routeCoordinates) || routeCoordinates.length === 0) {
+      console.error('❌ Could not get valid coordinates');
+      return;
+    }
+    
+    console.log(`✅ Route has ${routeCoordinates.length} coordinate points`);
+    console.log('First point:', routeCoordinates[0]);
+    console.log('Last point:', routeCoordinates[routeCoordinates.length - 1]);
     
     // Find closest point on route to user
     let closestIndex = 0;
@@ -731,11 +822,18 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       }
     });
 
+    console.log(`Closest point: index ${closestIndex}, distance ${minDistance.toFixed(2)}m`);
+
     // Create remaining route starting from user's current location
     const remainingRoute = [userLoc, ...routeCoordinates.slice(closestIndex + 1)];
-    console.log('Remaining route points:', remainingRoute.length);
+    console.log(`Remaining route: ${remainingRoute.length} points`);
 
-    // Update or create remaining route layer (blue line from user to destination)
+    if (remainingRoute.length < 2) {
+      console.warn('⚠️ Not enough points for line');
+      return;
+    }
+
+    // Update or create remaining route layer
     const remainingRouteData = {
       type: 'Feature' as const,
       properties: {},
@@ -747,10 +845,10 @@ export const CampusMap: React.FC<CampusMapProps> = ({
 
     try {
       if (map.current.getSource('remaining-route')) {
-        console.log('Updating existing remaining route source');
+        console.log('Updating existing remaining-route');
         (map.current.getSource('remaining-route') as mapboxgl.GeoJSONSource).setData(remainingRouteData);
       } else {
-        console.log('Creating new remaining route source and layer');
+        console.log('Creating new remaining-route');
         map.current.addSource('remaining-route', {
           type: 'geojson',
           data: remainingRouteData
@@ -765,18 +863,18 @@ export const CampusMap: React.FC<CampusMapProps> = ({
             'line-cap': 'round'
           },
           paint: {
-            'line-color': '#4285F4',
-            'line-width': 8,
-            'line-opacity': 0.9
+            'line-color': '#1E90FF',
+            'line-width': 10,
+            'line-opacity': 1
           }
         });
-        console.log('Remaining route layer created successfully');
+        console.log('✅ Remaining route layer created!');
       }
     } catch (error) {
-      console.error('Error creating remaining route:', error);
+      console.error('❌ Error with remaining route:', error);
     }
 
-    // Update traveled path (green line showing where user has been)
+    // Update traveled path
     if (traveledPath.current.length > 1) {
       const traveledRouteData = {
         type: 'Feature' as const,
@@ -805,17 +903,19 @@ export const CampusMap: React.FC<CampusMapProps> = ({
               'line-cap': 'round'
             },
             paint: {
-              'line-color': '#34A853',
-              'line-width': 8,
-              'line-opacity': 0.7
+              'line-color': '#32CD32',
+              'line-width': 10,
+              'line-opacity': 1
             }
           }, 'remaining-route-line');
-          console.log('Traveled route layer created successfully');
+          console.log('✅ Traveled route layer created!');
         }
       } catch (error) {
-        console.error('Error creating traveled route:', error);
+        console.error('❌ Error with traveled route:', error);
       }
     }
+    
+    console.log('=== END updateProgressVisualization ===');
   };
 
   // Remove progress layers
