@@ -291,10 +291,10 @@ export const CampusMap: React.FC<CampusMapProps> = ({
           position.coords.latitude
         ];
         
-        // Only update if user has moved more than 2 meters (prevents GPS drift)
+        // Only update if user has moved more than 5 meters (prevents GPS drift)
         if (lastKnownLocation.current) {
           const distanceMoved = calculateDistance(lastKnownLocation.current, newLocation);
-          if (distanceMoved < 2) {
+          if (distanceMoved < 5) {
             return; // Ignore small movements (GPS drift)
           }
         }
@@ -311,7 +311,19 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         
         // Check if user is navigating
         if (isNavigating.current && currentRoute.current) {
-          traveledPath.current.push(newLocation);
+          // Only add to traveled path if moved more than 10 meters from last point
+          if (traveledPath.current.length > 0) {
+            const lastPoint = traveledPath.current[traveledPath.current.length - 1];
+            const distanceFromLastPoint = calculateDistance(lastPoint, newLocation);
+            
+            // Require 10 meters of movement before adding a new point to traveled path
+            if (distanceFromLastPoint >= 10) {
+              traveledPath.current.push(newLocation);
+            }
+          } else {
+            traveledPath.current.push(newLocation);
+          }
+          
           updateProgressVisualization(newLocation);
           checkNavigationProgress(newLocation);
           checkRouteDeviation(newLocation);
