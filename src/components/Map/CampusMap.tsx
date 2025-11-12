@@ -16,7 +16,6 @@ interface CampusMapProps {
   selectedBuildingType?: Building['type'] | 'all';
   searchQuery?: string;
   onBuildingSelect?: (building: Building | null) => void;
-  isSearchDrawerOpen?: boolean;
   selectedBuilding?: Building | null;
   displayedBuilding?: Building | null;
 }
@@ -25,7 +24,6 @@ export const CampusMap: React.FC<CampusMapProps> = ({
   selectedBuildingType = 'all',
   searchQuery = '',
   onBuildingSelect,
-  isSearchDrawerOpen = false,
   selectedBuilding: propSelectedBuilding,
   displayedBuilding
 }) => {
@@ -1073,7 +1071,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     <div className="relative w-full h-full">
       <div ref={mapContainer} className="absolute inset-0" />
       
-      <MapControls 
+      <MapControls
         onCenterCampus={centerOnCampus}
         selectedBuilding={selectedBuilding}
         userLocation={userLocation}
@@ -1084,7 +1082,6 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         isNavigating={isNavigating.current}
         voiceEnabled={voiceEnabled}
         onToggleVoice={toggleVoice}
-        isSearchDrawerOpen={isSearchDrawerOpen}
         isBuildingInfoOpen={selectedBuilding !== null}
       />
       

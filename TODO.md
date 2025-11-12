@@ -1,23 +1,8 @@
-# TODO: Fix BuildingFilter.tsx and CampusMap.tsx Errors
+# TODO: Unify Search Bar Experience for Mobile and Desktop
 
-## 1. Update campusBuildings.ts
-- [x] Add `getFilteredBuildings(type, query)` function that calls `API.get('/map-search/filter?type=${type}&query=${query}')`
-- [x] Add `getBuildingCountByType(type)` function that calls `API.get('/map-search/count/${type}')`
-
-## 2. Update BuildingFilter.tsx
-- [x] Import `useState` and `useEffect` from React
-- [x] Add `buildingCounts` state as `Record<string, number>`
-- [x] Add `useEffect` to fetch counts for all types ('all', 'academic', 'residential', etc.) on mount, handle errors gracefully
-- [x] Update `getBuildingCount` to return `buildingCounts[type] || 0` synchronously
-
-## 3. Update CampusMap.tsx
-- [x] Import `useState` and `useEffect` from React
-- [x] Add `buildings` state as `Building[]`
-- [x] Add `useEffect` to fetch filtered buildings using `getFilteredBuildings(selectedBuildingType, searchQuery)` when `selectedBuildingType` or `searchQuery` changes
-- [x] Remove the client-side `filteredBuildings` computation
-- [x] Update marker rendering to use `buildings` state instead of `filteredBuildings`
-
-## 4. Testing
-- [ ] Test BuildingFilter component: Verify counts update correctly for different types
-- [ ] Test CampusMap component: Verify buildings filter correctly based on type and search query
-- [ ] Test API endpoints: Ensure `/map-search/filter` and `/map-search/count` return expected data
+## Tasks
+- [ ] Remove mobile drawer logic from CampusMapPage.tsx
+- [ ] Add collapsible search bar state and toggle for mobile
+- [ ] Update positioning and styling for mobile search bar
+- [ ] Remove isSearchDrawerOpen prop from CampusMap component
+- [ ] Test the unified search bar on mobile and desktop
