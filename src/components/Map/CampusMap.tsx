@@ -34,6 +34,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
   const currentRoute = useRef<any>(null);
   const currentStepIndex = useRef<number>(0);
   const lastInstruction = useRef<string>('');
+  const lastDistanceAnnouncement = useRef<number>(0);
   const hasArrived = useRef<boolean>(false);
   const isNavigating = useRef<boolean>(false);
   const originSet = useRef<boolean>(false);
@@ -513,7 +514,28 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     const currentStep = steps[currentStepIndex.current];
     const nextStep = steps[currentStepIndex.current + 1];
 
-    if (!currentStep || !nextStep) return;
+    if (!currentStep) return;
+
+    // Calculate distance to destination
+    if (selectedBuilding) {
+      const distanceToDestination = calculateDistance(userLoc, selectedBuilding.coordinates);
+      
+      // Announce distance every 50 meters
+      if (distanceToDestination > 50 && 
+          (lastDistanceAnnouncement.current === 0 || 
+           Math.abs(lastDistanceAnnouncement.current - distanceToDestination) >= 50)) {
+        lastDistanceAnnouncement.current = distanceToDestination;
+        
+        if (distanceToDestination < 1000) {
+          speak(`${Math.round(distanceToDestination)} meters to destination`);
+        } else {
+          speak(`${(distanceToDestination / 1000).toFixed(1)} kilometers to destination`);
+        }
+      }
+    }
+
+    // Check for next turn
+    if (!nextStep) return;
 
     // Get the start location of the next step
     const nextStepStart = nextStep.maneuver?.location;
@@ -522,7 +544,15 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     const nextStepLocation: [number, number] = [nextStepStart[0], nextStepStart[1]];
     const distanceToNextStep = calculateDistance(userLoc, nextStepLocation);
 
-    // If within 15 meters of next step, announce it and move to next step
+    // Announce when 50 meters away from next turn
+    if (distanceToNextStep < 50 && distanceToNextStep > 30) {
+      const instruction = nextStep.maneuver?.instruction || '';
+      if (instruction && instruction !== lastInstruction.current) {
+        speak(`In 50 meters, ${instruction}`);
+      }
+    }
+
+    // Announce when very close (15 meters) to next step
     if (distanceToNextStep < 15) {
       const nextInstruction = nextStep.maneuver?.instruction || '';
       
@@ -672,6 +702,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     // Set navigation state FIRST
     isNavigating.current = true;
     currentStepIndex.current = 0;
+    lastDistanceAnnouncement.current = 0;
     traveledPath.current = [userLocation];
     
     speak('Navigation started. Follow the directions.');
@@ -700,10 +731,21 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       });
     }
     
-    // Announce first instruction after a short delay
+    // Announce first instruction and initial distance after a short delay
     setTimeout(() => {
       announceNextInstruction();
-    }, 500);
+      
+      // Announce initial distance to destination
+      if (selectedBuilding) {
+        const initialDistance = calculateDistance(userLocation, selectedBuilding.coordinates);
+        if (initialDistance < 1000) {
+          speak(`Your destination is ${Math.round(initialDistance)} meters ahead`);
+        } else {
+          speak(`Your destination is ${(initialDistance / 1000).toFixed(1)} kilometers ahead`);
+        }
+        lastDistanceAnnouncement.current = initialDistance;
+      }
+    }, 2000);
   };
 
   const handleStopNavigation = () => {
@@ -711,6 +753,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     hasArrived.current = false;
     currentStepIndex.current = 0;
     lastInstruction.current = '';
+    lastDistanceAnnouncement.current = 0;
     traveledPath.current = [];
     
     // Remove custom route layers
