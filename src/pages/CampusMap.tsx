@@ -31,6 +31,10 @@ const CampusMapPage: React.FC = () => {
     }
   };
 
+  const handleCloseSearchDrawer = () => {
+    setIsSearchDrawerOpen(false);
+  };
+
   return (
     <div className="flex flex-col h-screen bg-background">
       <Header />
@@ -52,7 +56,7 @@ const CampusMapPage: React.FC = () => {
 
       {/* Mobile Search Drawer */}
       <div className="md:hidden mx-4 mt-3 relative z-20">
-        <Drawer onOpenChange={setIsSearchDrawerOpen}>
+        <Drawer open={isSearchDrawerOpen} onOpenChange={setIsSearchDrawerOpen}>
           <DrawerTrigger asChild>
             <Button 
               variant="outline" 
@@ -71,6 +75,7 @@ const CampusMapPage: React.FC = () => {
               <SearchBar
                 onBuildingSelect={handleBuildingSelect}
                 onSearchChange={handleSearchChange}
+                onSearchClose={handleCloseSearchDrawer}
               />
               
               <div className="pt-2">

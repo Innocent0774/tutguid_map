@@ -16,11 +16,13 @@ interface GeocodeResult {
 interface SearchBarProps {
   onBuildingSelect: (building: Building) => void;
   onSearchChange: (query: string) => void;
+  onSearchClose?: () => void;
 }
 
 export const SearchBar: React.FC<SearchBarProps> = ({
   onBuildingSelect,
   onSearchChange,
+  onSearchClose,
 }) => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Building[]>([]);
@@ -88,6 +90,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({
     setQuery(building.name);
     setShowResults(false);
     onBuildingSelect(building);
+    
+    // Close the search drawer after a short delay for smooth UX
+    setTimeout(() => {
+      if (onSearchClose) {
+        onSearchClose();
+      }
+    }, 100);
   };
 
   const handleLocationSelect = (location: GeocodeResult) => {
@@ -104,6 +113,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({
     setQuery(location.place_name);
     setShowResults(false);
     onBuildingSelect(locationAsBuilding);
+    
+    // Close the search drawer after a short delay for smooth UX
+    setTimeout(() => {
+      if (onSearchClose) {
+        onSearchClose();
+      }
+    }, 100);
   };
 
   const clearSearch = () => {

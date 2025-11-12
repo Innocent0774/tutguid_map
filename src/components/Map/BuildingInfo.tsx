@@ -41,7 +41,7 @@ export const BuildingInfo: React.FC<BuildingInfoProps> = ({
     : '';
 
   return (
-    <div className="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl p-6 max-h-[70vh] overflow-y-auto z-50 animate-slide-up mb-16">
+    <div className="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl p-6 max-h-[70vh] overflow-y-auto z-50 animate-slide-up">
       <button
         onClick={onClose}
         className="absolute top-4 right-4 p-2 hover:bg-gray-100 rounded-full transition-colors"
@@ -92,7 +92,10 @@ export const BuildingInfo: React.FC<BuildingInfoProps> = ({
 
       {onStartTrip && (
         <button
-          onClick={onStartTrip}
+          onClick={() => {
+            onStartTrip();
+            onClose();
+          }}
           className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2"
         >
           <MapPin className="h-5 w-5" />

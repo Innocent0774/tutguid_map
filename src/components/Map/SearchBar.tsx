@@ -9,12 +9,14 @@ import { searchBuildings, type Building } from '@/data/campusBuildings';
 interface SearchBarProps {
   onBuildingSelect: (building: Building) => void;
   onSearchChange: (query: string) => void;
+  onSearchClose?: () => void;
   className?: string;
 }
 
 export const SearchBar: React.FC<SearchBarProps> = ({
   onBuildingSelect,
   onSearchChange,
+  onSearchClose,
   className = ""
 }) => {
   const [query, setQuery] = useState('');
@@ -57,6 +59,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({
     setQuery(building.name);
     setShowResults(false);
     onBuildingSelect(building);
+    
+    // Close the search drawer after a short delay for smooth UX
+    setTimeout(() => {
+      if (onSearchClose) {
+        onSearchClose();
+      }
+    }, 100);
   };
 
   const clearSearch = () => {
