@@ -17,13 +17,17 @@ interface CampusMapProps {
   searchQuery?: string;
   onBuildingSelect?: (building: Building | null) => void;
   isSearchDrawerOpen?: boolean;
+  selectedBuilding?: Building | null;
+  displayedBuilding?: Building | null;
 }
 
 export const CampusMap: React.FC<CampusMapProps> = ({
   selectedBuildingType = 'all',
   searchQuery = '',
   onBuildingSelect,
-  isSearchDrawerOpen = false
+  isSearchDrawerOpen = false,
+  selectedBuilding: propSelectedBuilding,
+  displayedBuilding
 }) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
@@ -46,6 +50,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
   const [hasDestination, setHasDestination] = useState(false);
   const [isRouteReady, setIsRouteReady] = useState(false);
   const [buildings, setBuildings] = useState<Building[]>([]);
+  const [showBuildingInfo, setShowBuildingInfo] = useState(true);
   const { speak, toggle: toggleVoice, isEnabled: voiceEnabled } = useTextToSpeech();
 
   // Fetch filtered buildings when props change
@@ -61,6 +66,19 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     };
     fetchBuildings();
   }, [selectedBuildingType, searchQuery]);
+
+  // Sync selectedBuilding with prop
+  useEffect(() => {
+    setSelectedBuilding(propSelectedBuilding || null);
+  }, [propSelectedBuilding]);
+
+  // Clear displayed building when search query changes
+  useEffect(() => {
+    if (!searchQuery || !searchQuery.trim()) {
+      setSelectedBuilding(null);
+      onBuildingSelect?.(null);
+    }
+  }, [searchQuery, onBuildingSelect]);
 
   // Initialize map when token is provided
   useEffect(() => {
@@ -241,7 +259,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     };
   }, [mapboxToken]);
 
-  // Update markers when buildings change
+  // Update markers when buildings or selectedBuilding change
   useEffect(() => {
     if (!map.current) return;
 
@@ -249,18 +267,24 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     markers.current.forEach(marker => marker.remove());
     markers.current = [];
 
-    // Only show markers when there's a search query
-    if (!searchQuery) return;
+    // Determine which buildings to show markers for
+    // Only show markers when a building is explicitly selected, not during typing
+    let buildingsToShow = [];
+    if (displayedBuilding) {
+      buildingsToShow = [displayedBuilding];
+    } else if (propSelectedBuilding) {
+      buildingsToShow = [propSelectedBuilding];
+    }
 
-    // Add markers for buildings
-    buildings.forEach(building => {
+    // Add markers for buildingsToShow
+    buildingsToShow.forEach(building => {
       const markerElement = document.createElement('div');
       markerElement.className = `building-marker building-marker-${building.type}`;
       markerElement.innerHTML = `
         <div class="marker-pin">
           <div class="marker-icon">${getTypeIcon(building.type)}</div>
         </div>
-        ${searchQuery ? `<div class="marker-label">${building.name}</div>` : ''}
+        <div class="marker-label">${building.name}</div>
       `;
 
       const marker = new mapboxgl.Marker(markerElement)
@@ -286,7 +310,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
 
       markers.current.push(marker);
     });
-  }, [buildings, onBuildingSelect]);
+  }, [buildings, propSelectedBuilding, displayedBuilding, searchQuery, onBuildingSelect]);
 
   // Start continuous location tracking
   const startLocationTracking = () => {
@@ -639,13 +663,16 @@ export const CampusMap: React.FC<CampusMapProps> = ({
 
     // Set destination to selected building
     directionsControl.current.setDestination(selectedBuilding.coordinates);
-    
+
     // If user location is available, set it as origin
     if (userLocation && !originSet.current) {
       directionsControl.current.setOrigin(userLocation);
       originSet.current = true;
     }
-    
+
+    // Hide the building info box
+    setSelectedBuilding(null);
+
     speak(`Starting navigation to ${selectedBuilding.name}`);
   };
   

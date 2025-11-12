@@ -13,14 +13,22 @@ const CampusMapPage: React.FC = () => {
   const [selectedBuildingType, setSelectedBuildingType] = useState<Building['type'] | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBuilding, setSelectedBuilding] = useState<Building | null>(null);
+  const [displayedBuilding, setDisplayedBuilding] = useState<Building | null>(null);
   const [isSearchDrawerOpen, setIsSearchDrawerOpen] = useState(false);
 
   const handleBuildingSelect = (building: Building | null) => {
     setSelectedBuilding(building);
   };
 
+  const handleDisplayedBuildingSelect = (building: Building | null) => {
+    setDisplayedBuilding(building);
+  };
+
   const handleSearchChange = (query: string) => {
     setSearchQuery(query);
+    if (!query.trim()) {
+      setDisplayedBuilding(null);
+    }
   };
 
   return (
@@ -78,11 +86,13 @@ const CampusMapPage: React.FC = () => {
 
       {/* Map Container */}
       <div className="flex-1 mx-3 md:mx-4 my-3 md:my-0 md:mb-4 rounded-lg shadow-xl overflow-hidden relative">
-        <CampusMap
+      <CampusMap
           selectedBuildingType={selectedBuildingType}
           searchQuery={searchQuery}
-          onBuildingSelect={handleBuildingSelect}
+          onBuildingSelect={handleDisplayedBuildingSelect}
           isSearchDrawerOpen={isSearchDrawerOpen}
+          selectedBuilding={selectedBuilding}
+          displayedBuilding={displayedBuilding}
         />
       </div>
     </div>

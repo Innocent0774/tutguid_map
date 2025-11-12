@@ -3,7 +3,7 @@ import API from '../api/api.tsx';
 export interface Building {
   id: string;
   name: string;
-  type: 'academic' | 'residential' | 'administrative' | 'sports' | 'library';
+  type: 'academic' | 'office'| 'residential' | 'administrative' | 'sports' | 'library';
   coordinates: [number, number]; // [longitude, latitude]
   description: string;
   facilities: string[];

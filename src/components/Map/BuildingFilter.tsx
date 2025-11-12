@@ -19,6 +19,7 @@ export const BuildingFilter: React.FC<BuildingFilterProps> = ({
   const buildingTypes: Array<{type: Building['type'] | 'all', label: string, icon: string}> = [
     { type: 'all', label: 'All Buildings', icon: '🏫' },
     { type: 'academic', label: 'Academic', icon: '🏛️' },
+    { type: 'office', label: 'Office', icon: '🏛️' },
     { type: 'residential', label: 'Residences', icon: '🏠' },
     { type: 'administrative', label: 'Administrative', icon: '🏢' },
     { type: 'sports', label: 'Sports', icon: '⚽' },

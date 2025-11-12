@@ -11,11 +11,11 @@
 - [x] Update `getBuildingCount` to return `buildingCounts[type] || 0` synchronously
 
 ## 3. Update CampusMap.tsx
-- [ ] Import `useState` and `useEffect` from React
-- [ ] Add `buildings` state as `Building[]`
-- [ ] Add `useEffect` to fetch filtered buildings using `getFilteredBuildings(selectedBuildingType, searchQuery)` when `selectedBuildingType` or `searchQuery` changes
-- [ ] Remove the client-side `filteredBuildings` computation
-- [ ] Update marker rendering to use `buildings` state instead of `filteredBuildings`
+- [x] Import `useState` and `useEffect` from React
+- [x] Add `buildings` state as `Building[]`
+- [x] Add `useEffect` to fetch filtered buildings using `getFilteredBuildings(selectedBuildingType, searchQuery)` when `selectedBuildingType` or `searchQuery` changes
+- [x] Remove the client-side `filteredBuildings` computation
+- [x] Update marker rendering to use `buildings` state instead of `filteredBuildings`
 
 ## 4. Testing
 - [ ] Test BuildingFilter component: Verify counts update correctly for different types
