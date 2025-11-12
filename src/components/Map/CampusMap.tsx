@@ -638,6 +638,13 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     }
     
     speak(`Starting navigation to ${selectedBuilding.name}`);
+    
+    // Wait for route to be calculated, then start navigation automatically
+    setTimeout(() => {
+      if (isRouteReady && userLocation) {
+        handleStartNavigation();
+      }
+    }, 1500);
   };
   
   const handleStartNavigation = () => {
