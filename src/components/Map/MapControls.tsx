@@ -50,7 +50,6 @@ export const MapControls: React.FC<MapControlsProps> = ({
           className="flex items-center gap-1 md:gap-2 text-xs md:text-sm w-full justify-center"
         >
           {voiceEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-          <span>{voiceEnabled ? 'Voice On' : 'Voice Off'}</span>
         </Button>
       )}
       
@@ -63,7 +62,6 @@ export const MapControls: React.FC<MapControlsProps> = ({
           className="flex items-center gap-1 md:gap-2 text-xs md:text-sm w-full justify-center"
         >
           <Navigation className="h-4 w-4" />
-          <span>Start Trip</span>
         </Button>
       )}
       
@@ -75,7 +73,6 @@ export const MapControls: React.FC<MapControlsProps> = ({
           className="flex items-center gap-1 md:gap-2 text-xs md:text-sm w-full justify-center bg-gradient-to-r from-primary to-primary/80 hover:opacity-90"
         >
           <Navigation className="h-4 w-4" />
-          <span>Start Navigation</span>
         </Button>
       )}
       
@@ -87,7 +84,6 @@ export const MapControls: React.FC<MapControlsProps> = ({
           className="flex items-center gap-1 md:gap-2 text-xs md:text-sm w-full justify-center"
         >
           <XCircle className="h-4 w-4" />
-          <span>Stop Navigation</span>
         </Button>
       )}
       
@@ -98,7 +94,6 @@ export const MapControls: React.FC<MapControlsProps> = ({
         className="flex items-center gap-1 md:gap-2 text-xs md:text-sm w-full justify-center"
       >
         <Home className="h-4 w-4" />
-        <span>Campus View</span>
       </Button>
       
       {userLocation && (

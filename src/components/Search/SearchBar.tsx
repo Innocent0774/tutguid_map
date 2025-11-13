@@ -17,12 +17,16 @@ interface SearchBarProps {
   onBuildingSelect: (building: Building) => void;
   onSearchChange: (query: string) => void;
   onSearchClose?: () => void;
+  showCloseButton?: boolean;
+  onClose?: () => void;
 }
 
 export const SearchBar: React.FC<SearchBarProps> = ({
   onBuildingSelect,
   onSearchChange,
   onSearchClose,
+  showCloseButton = false,
+  onClose,
 }) => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Building[]>([]);
@@ -163,7 +167,16 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           onChange={(e) => handleSearch(e.target.value)}
           className="pl-10 pr-10"
         />
-        {query.length > 0 && (
+        {onClose ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onClose}
+            className="absolute right-1 h-8 w-8"
+          >
+            <X className="w-4 h-4" />
+          </Button>
+        ) : query.length > 0 && (
           <Button
             variant="ghost"
             size="icon"
