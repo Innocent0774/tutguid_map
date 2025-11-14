@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Header } from '@/components/Layout/Header';
+
 import { CampusMap } from '@/components/Map/CampusMap';
 import { SearchBar } from '@/components/Search/SearchBar';
 import { BuildingFilter } from '@/components/Search/BuildingFilter';
-import { Card } from '@/components/ui/card';
+
 
 
 import { type Building } from '@/data/campusBuildings';
@@ -33,26 +33,9 @@ const CampusMapPage: React.FC = () => {
 
 
   return (
-    <div className="flex flex-col h-screen bg-background">
-      <Header />
-      
-      {/* Desktop Search and Filter Controls */}
-      <Card className="hidden md:block mx-4 my-4 p-4 bg-card/95 backdrop-blur-sm border shadow-md relative z-20">
-        <div className="space-y-4">
-          <SearchBar
-            onBuildingSelect={handleBuildingSelect}
-            onSearchChange={handleSearchChange}
-          />
-          
-          <BuildingFilter
-            selectedType={selectedBuildingType}
-            onTypeChange={setSelectedBuildingType}
-          />
-        </div>
-      </Card>
-
-      {/* Mobile Search and Filter Controls */}
-      <div className="md:hidden mx-4 mt-3 relative z-20">
+    <div className="relative h-screen bg-background">
+      {/* Search and Filter Controls - Overlay on top of map */}
+      <div className="absolute top-4 left-4 right-4 z-30">
         <div className="space-y-4">
           <SearchBar
             onBuildingSelect={handleBuildingSelect}
@@ -66,9 +49,9 @@ const CampusMapPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Map Container */}
-      <div className="flex-1 mx-3 md:mx-4 my-3 md:my-0 md:mb-4 rounded-lg shadow-xl overflow-hidden relative">
-      <CampusMap
+      {/* Map Container - Full screen */}
+      <div className="h-full w-full overflow-hidden">
+        <CampusMap
           selectedBuildingType={selectedBuildingType}
           searchQuery={searchQuery}
           onBuildingSelect={handleDisplayedBuildingSelect}

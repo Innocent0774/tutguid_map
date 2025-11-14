@@ -146,6 +146,17 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       directionsControl.current = directions;
       map.current.addControl(directions, 'top-left');
 
+      // Adjust directions control position to top-left corner, below search bar
+      setTimeout(() => {
+        const directionsEl = document.querySelector('.mapboxgl-ctrl-directions');
+        if (directionsEl) {
+          (directionsEl as HTMLElement).style.position = 'absolute';
+          (directionsEl as HTMLElement).style.top = '140px'; // Position below search bar and filter (accounting for search bar height + filter + margins)
+          (directionsEl as HTMLElement).style.left = '5px'; // Align with search bar left position (left-4 = 16px)
+          (directionsEl as HTMLElement).style.zIndex = '10000'; // Very high z-index to ensure it appears above all overlay elements
+        }
+      }, 1000); // Longer timeout to ensure all elements are fully rendered
+
       // Listen for route changes
       directions.on('route', (e: any) => {
         if (e.route && e.route.length > 0) {
