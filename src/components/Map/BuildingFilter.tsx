@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Building, getBuildingCountByType } from '@/data/campusBuildings';
 
+//interface for props
 interface BuildingFilterProps {
   selectedType: Building['type'] | 'all';
   onTypeChange: (type: Building['type'] | 'all') => void;
