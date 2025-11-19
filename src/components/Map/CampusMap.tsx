@@ -6,7 +6,7 @@ import '@mapbox/mapbox-gl-directions/dist/mapbox-gl-directions.css';
 import { getFilteredBuildings, CAMPUS_CENTER, type Building } from '@/data/campusBuildings';
 import { BuildingInfo } from './BuildingInfo';
 import { MapControls } from './MapControls';
-import { LocationMarker } from './LocationMarker';
+//import { LocationMarker } from './LocationMarker';
 import { useTextToSpeech } from '@/hooks/useTextToSpeech';
 
 // Mapbox token
