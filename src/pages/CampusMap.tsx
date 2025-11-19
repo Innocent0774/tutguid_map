@@ -35,7 +35,7 @@ const CampusMapPage: React.FC = () => {
   return (
     <div className="relative h-screen bg-background">
       {/* Search and Filter Controls - Overlay on top of map */}
-      <div className="absolute top-4 left-4 right-4 z-30">
+      <div className="absolute top-10 left-4 right-4 z-30"> {/* position of the serchbar */}
         <div className="space-y-4">
           <SearchBar
             onBuildingSelect={handleBuildingSelect}

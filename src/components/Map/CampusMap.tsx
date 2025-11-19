@@ -10,7 +10,7 @@ import { LocationMarker } from './LocationMarker';
 import { useTextToSpeech } from '@/hooks/useTextToSpeech';
 
 // Mapbox token
-const MAPBOX_TOKEN = 'pk.eyJ1Ijoic2lobGUtbWF0aG9sZSIsImEiOiJjbWViODZ2aWIxMzY2MmxxdjY0d3BuaW4zIn0.SQKM-kgsUOBB6tSy2t0Ovg';
+const MAPBOX_TOKEN = 'pk.eyJ1Ijoic2lobGUtbWF0aG9sZSIsImEiOiJjbWk1cG15bHIwN2VqMmtzNm5iZ205MGgxIn0.I5ENpd48hAl22XgYzMpwUQ';
 
 interface CampusMapProps {
   selectedBuildingType?: Building['type'] | 'all';
@@ -97,12 +97,10 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       });
 
       // Add navigation controls
-      map.current.addControl(
-        new mapboxgl.NavigationControl({
-          visualizePitch: true,
-        }),
-        'top-right'
-      );
+      const navControl = new mapboxgl.NavigationControl({
+        visualizePitch: true,
+      });
+      map.current.addControl(navControl, 'top-right');
 
       // Add geolocate control
       const geolocateControl = new mapboxgl.GeolocateControl({
@@ -114,6 +112,27 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       });
 
       map.current.addControl(geolocateControl, 'top-right');
+
+      // Position navigation controls (zoom in/out buttons and geolocate)
+      setTimeout(() => {
+        // Position navigation control (zoom and compass)
+        const navEl = document.querySelector('.mapboxgl-ctrl:not(.mapboxgl-ctrl-directions):not(.mapboxgl-ctrl-geolocate)');
+        if (navEl) {
+          (navEl as HTMLElement).style.position = 'absolute';
+          (navEl as HTMLElement).style.top = '50px';
+          (navEl as HTMLElement).style.right = '10px';
+          (navEl as HTMLElement).style.zIndex = '10000';
+        }
+
+        // Position geolocate control (location button)
+        const geoEl = document.querySelector('.mapboxgl-ctrl-geolocate');
+        if (geoEl) {
+          (geoEl as HTMLElement).style.position = 'absolute';
+          (geoEl as HTMLElement).style.top = '50px';
+          (geoEl as HTMLElement).style.right = '10px';
+          (geoEl as HTMLElement).style.zIndex = '10000';
+        }
+      }, 1000);
 
       // Start continuous location tracking
       startLocationTracking();
@@ -135,12 +154,12 @@ export const CampusMap: React.FC<CampusMapProps> = ({
           instructions: false,
           profileSwitcher: true
         },
-        geocoder: {
-          countries: 'za',
-          types: 'address,poi,place,locality,neighborhood',
-          language: 'en',
-          limit: 5
-        }
+          geocoder: {
+            countries: 'za',
+            types: 'address,poi,place,locality,neighborhood',
+            language: 'en',
+            limit: 5
+          }
       });
 
       directionsControl.current = directions;
@@ -151,7 +170,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         const directionsEl = document.querySelector('.mapboxgl-ctrl-directions');
         if (directionsEl) {
           (directionsEl as HTMLElement).style.position = 'absolute';
-          (directionsEl as HTMLElement).style.top = '140px'; // Position below search bar and filter (accounting for search bar height + filter + margins)
+          (directionsEl as HTMLElement).style.top = '140px'; // (position the directions api)Position below search bar and filter (accounting for search bar height + filter + margins)
           (directionsEl as HTMLElement).style.left = '5px'; // Align with search bar left position (left-4 = 16px)
           (directionsEl as HTMLElement).style.zIndex = '10000'; // Very high z-index to ensure it appears above all overlay elements
         }
