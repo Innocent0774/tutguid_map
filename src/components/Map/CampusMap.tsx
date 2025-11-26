@@ -71,6 +71,22 @@ export const CampusMap: React.FC<CampusMapProps> = ({
     setSelectedBuilding(propSelectedBuilding || null);
   }, [propSelectedBuilding]);
 
+  // Speak when selected building changes (from search or marker click)
+  useEffect(() => {
+    if (propSelectedBuilding && propSelectedBuilding !== selectedBuilding) {
+      // Announce building selection when building is selected from search
+      speak(`Selected ${propSelectedBuilding.name}. ${propSelectedBuilding.description}`);
+      
+      // Fly to building
+      map.current?.flyTo({
+        center: propSelectedBuilding.coordinates,
+        zoom: 18,
+        pitch: 60,
+        duration: 2000
+      });
+    }
+  }, [propSelectedBuilding, selectedBuilding, speak]);
+
   // Clear displayed building when search query changes
   useEffect(() => {
     if (!searchQuery || !searchQuery.trim()) {
@@ -152,7 +168,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         controls: {
           inputs: true,
           instructions: false,
-          profileSwitcher: true
+          profileSwitcher: false
         },
           geocoder: {
             countries: 'za',
@@ -319,9 +335,6 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       markerElement.addEventListener('click', () => {
         setSelectedBuilding(building);
         onBuildingSelect?.(building);
-
-        // Announce building selection
-        speak(`Selected ${building.name}. ${building.description}`);
 
         // Fly to building
         map.current?.flyTo({
