@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "https://sihleslxm123.loca.lt/api",
+  baseURL: "https://tutguideserver-production.up.railway.app/api",
   //baseURL: "http://localhost:2010/api",
   headers: {
     "Content-Type": "application/json",
