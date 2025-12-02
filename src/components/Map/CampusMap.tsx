@@ -50,7 +50,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
   const [isRouteReady, setIsRouteReady] = useState(false);
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [showBuildingInfo, setShowBuildingInfo] = useState(true);
-  const { speak, toggle: toggleVoice, isEnabled: voiceEnabled } = useTextToSpeech();
+  const { speak } = useTextToSpeech(); // Remove toggle and voiceEnabled since voice is always on
 
   // Fetch filtered buildings when props change
   useEffect(() => {
@@ -1123,8 +1123,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
         onStopNavigation={handleStopNavigation}
         isRouteReady={isRouteReady}
         isNavigating={isNavigating.current}
-        voiceEnabled={voiceEnabled}
-        onToggleVoice={toggleVoice}
+        // Remove voiceEnabled and onToggleVoice props
         isBuildingInfoOpen={selectedBuilding !== null}
       />
       
